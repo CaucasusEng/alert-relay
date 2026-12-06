@@ -19,7 +19,7 @@ name: alert-relay-dev
 
 services:
   alertmanager:
-    image: prom/alertmanager:v0.28.1
+    image: prom/alertmanager:v0.35.1
     restart: unless-stopped
     command:
       - --config.file=/etc/alertmanager/alertmanager.yml
