@@ -96,6 +96,6 @@ func (h *passwordHash) verify(password string) bool {
 	if h.bcryptHash != nil {
 		return bcrypt.CompareHashAndPassword(h.bcryptHash, []byte(password)) == nil
 	}
-	got := argon2.IDKey([]byte(password), h.salt, h.time, h.memory, h.threads, uint32(len(h.key))) //nolint:gosec // key length <= decoded string
+	got := argon2.IDKey([]byte(password), h.salt, h.time, h.memory, h.threads, uint32(len(h.key))) // #nosec G115 -- key length <= decoded string
 	return subtle.ConstantTimeCompare(got, h.key) == 1
 }

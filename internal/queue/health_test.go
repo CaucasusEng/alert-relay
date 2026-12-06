@@ -64,7 +64,7 @@ func TestDepth_FromStatsAndAdjustments(t *testing.T) {
 		require.NoError(t, h.q.Start(context.Background()))
 		synctest.Wait()
 		assert.EqualValues(t, 3, h.q.Depth(), "pending rows")
-		assert.EqualValues(t, [3]int64{3, 0, 0}, h.met.depth)
+		assert.EqualValues(t, [3]int64{3, 0, 0}, h.met.queueDepth())
 
 		h.q.AddDepth(2)
 		assert.EqualValues(t, 5, h.q.Depth(), "ingest adds after an enqueue")

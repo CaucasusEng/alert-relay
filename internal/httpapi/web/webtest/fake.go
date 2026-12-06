@@ -222,7 +222,7 @@ func (s *Server) routes(mux *http.ServeMux) {
 	a := "/api/v1"
 	mux.HandleFunc("POST "+a+"/auth/login", s.login)
 	mux.HandleFunc("POST "+a+"/auth/logout", guard(func(w http.ResponseWriter, _ *http.Request) {
-		http.SetCookie(w, &http.Cookie{Name: cookie, Value: "", Path: "/", MaxAge: -1, HttpOnly: true, SameSite: http.SameSiteStrictMode}) //nolint:gosec // fake server, plain HTTP on localhost
+		http.SetCookie(w, &http.Cookie{Name: cookie, Value: "", Path: "/", MaxAge: -1, HttpOnly: true, SameSite: http.SameSiteStrictMode}) // #nosec G124 -- fake server, plain HTTP on localhost
 		w.WriteHeader(http.StatusNoContent)
 	}))
 	mux.HandleFunc("GET "+a+"/auth/session", guard(func(w http.ResponseWriter, _ *http.Request) {
@@ -283,7 +283,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 		apiErr(w, 401, "unauthenticated", "invalid credentials", nil)
 		return
 	}
-	http.SetCookie(w, &http.Cookie{Name: cookie, Value: "ok", Path: "/", HttpOnly: true, SameSite: http.SameSiteStrictMode}) //nolint:gosec // fake server, plain HTTP on localhost
+	http.SetCookie(w, &http.Cookie{Name: cookie, Value: "ok", Path: "/", HttpOnly: true, SameSite: http.SameSiteStrictMode}) // #nosec G124 -- fake server, plain HTTP on localhost
 	writeJSON(w, 200, map[string]string{"csrf_token": CSRFToken})
 }
 

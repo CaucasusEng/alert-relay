@@ -38,7 +38,7 @@ func (r outboxRepo) ClaimIDs(ctx context.Context, p store.ClaimIDsParams) ([]dom
 		in.WriteString("?" + strconv.Itoa(i+4))
 		args = append(args, id)
 	}
-	//nolint:gosec // G202: only constants and numbered placeholders are concatenated
+	// #nosec G202 -- only constants and numbered placeholders are concatenated
 	rows, err := r.s.wdb.QueryContext(ctx, `UPDATE deliveries
    SET status = 'leased',
        lease_owner = ?1,

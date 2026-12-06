@@ -18,17 +18,17 @@ func TestRetention_RunLoopsWhileBatchesAreFull(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		cfg := testConfig() // BatchSize 100, pause 50ms
 		h := newHarness(t, cfg, nil, nil)
-		h.st.maint.results = []store.PurgeResult{
+		h.st.maint.setResults([]store.PurgeResult{
 			{Deliveries: 100, Requests: 40},
 			{Deliveries: 100, AdminSessions: 2},
 			{Deliveries: 7, Payloads: 3, RepeatState: 5, EndpointSecrets: 1},
-		}
+		})
 		start := time.Now()
 		h.q.RunMaintenance(context.Background())
 
-		m := h.st.maint
-		require.Len(t, m.calls, 3, "stops at the first batch with no full counter")
-		for _, c := range m.calls {
+		calls, times := h.st.maint.snapshot()
+		require.Len(t, calls, 3, "stops at the first batch with no full counter")
+		for _, c := range calls {
 			assert.Equal(t, 100, c.BatchSize)
 			assert.Equal(t, start, c.Now)
 			assert.Equal(t, start.Add(-24*time.Hour), c.DeliveriesBefore)
@@ -36,8 +36,8 @@ func TestRetention_RunLoopsWhileBatchesAreFull(t *testing.T) {
 			assert.Equal(t, start.Add(-6*time.Hour), c.PayloadsBefore)
 			assert.Equal(t, start.Add(-2*time.Minute), c.DedupeBefore)
 		}
-		assert.Equal(t, 50*time.Millisecond, m.times[1].Sub(m.times[0]))
-		assert.Equal(t, 50*time.Millisecond, m.times[2].Sub(m.times[1]))
+		assert.Equal(t, 50*time.Millisecond, times[1].Sub(times[0]))
+		assert.Equal(t, 50*time.Millisecond, times[2].Sub(times[1]))
 
 		assert.Equal(t, 2, h.met.count("retention:deliveries:100"))
 		assert.Equal(t, 1, h.met.count("retention:deliveries:7"))
@@ -60,9 +60,9 @@ func TestRetention_AnyFullCounterContinues(t *testing.T) {
 			t.Parallel()
 			synctest.Test(t, func(t *testing.T) {
 				h := newHarness(t, testConfig(), nil, nil)
-				h.st.maint.results = []store.PurgeResult{full, {}}
+				h.st.maint.setResults([]store.PurgeResult{full, {}})
 				h.q.RunMaintenance(context.Background())
-				assert.Len(t, h.st.maint.calls, 2)
+				assert.Equal(t, 2, h.st.maint.callCount())
 			})
 		})
 	}
@@ -73,7 +73,7 @@ func TestRetention_EmptyRunIsOneCall(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		h := newHarness(t, testConfig(), nil, nil)
 		h.q.RunMaintenance(context.Background())
-		assert.Len(t, h.st.maint.calls, 1)
+		assert.Equal(t, 1, h.st.maint.callCount())
 		assert.Empty(t, h.met.events)
 	})
 }
@@ -84,7 +84,7 @@ func TestRetention_ErrorEndsTheRunAndKeepsRunning(t *testing.T) {
 		h := newHarness(t, testConfig(), nil, nil)
 		h.st.maint.err = errors.New("database is locked")
 		h.q.RunMaintenance(context.Background())
-		assert.Len(t, h.st.maint.calls, 1)
+		assert.Equal(t, 1, h.st.maint.callCount())
 	})
 }
 
@@ -92,9 +92,9 @@ func TestRetention_BatchLimitBoundsARun(t *testing.T) {
 	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		h := newHarness(t, testConfig(), nil, nil)
-		h.st.maint.results = []store.PurgeResult{{Deliveries: 100}} // always full
+		h.st.maint.setResults([]store.PurgeResult{{Deliveries: 100}}) // always full
 		h.q.RunMaintenance(context.Background())
-		assert.Len(t, h.st.maint.calls, maxPurgeBatches)
+		assert.Equal(t, maxPurgeBatches, h.st.maint.callCount())
 	})
 }
 
@@ -102,14 +102,14 @@ func TestRetention_CancelledContextStopsBetweenBatches(t *testing.T) {
 	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		h := newHarness(t, testConfig(), nil, nil)
-		h.st.maint.results = []store.PurgeResult{{Deliveries: 100}}
+		h.st.maint.setResults([]store.PurgeResult{{Deliveries: 100}})
 		ctx, cancel := context.WithCancel(context.Background())
 		done := make(chan struct{})
 		go func() { defer close(done); h.q.RunMaintenance(ctx) }()
 		time.Sleep(120 * time.Millisecond)
 		cancel()
 		<-done
-		assert.Less(t, len(h.st.maint.calls), 10)
+		assert.Less(t, h.st.maint.callCount(), 10)
 	})
 }
 
@@ -119,18 +119,18 @@ func TestRetention_JobRunsOnTheCleanupInterval(t *testing.T) {
 		h := newHarness(t, testConfig(), nil, nil) // CleanupInterval 1m
 		require.NoError(t, h.q.Start(context.Background()))
 		synctest.Wait()
-		assert.Empty(t, h.st.maint.calls, "no run at start")
+		assert.Zero(t, h.st.maint.callCount(), "no run at start")
 
 		time.Sleep(time.Minute)
 		synctest.Wait()
-		assert.Len(t, h.st.maint.calls, 1)
+		assert.Equal(t, 1, h.st.maint.callCount())
 		time.Sleep(2 * time.Minute)
 		synctest.Wait()
-		assert.Len(t, h.st.maint.calls, 3)
+		assert.Equal(t, 3, h.st.maint.callCount())
 		h.stop(t)
 
 		time.Sleep(5 * time.Minute)
-		assert.Len(t, h.st.maint.calls, 3, "stopped with the engine")
+		assert.Equal(t, 3, h.st.maint.callCount(), "stopped with the engine")
 	})
 }
 

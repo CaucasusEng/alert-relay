@@ -23,7 +23,7 @@ const deliveryCols = `id, endpoint_id, request_id, rule_id, rule_name, provider,
 
 // insertDeliverySQL skips a row whose dedupe key already exists (idempotent retry).
 //
-//nolint:gosec // G202: only constants and "?" placeholders are concatenated
+// #nosec G202 -- only constants and "?" placeholders are concatenated
 var insertDeliverySQL = `INSERT INTO deliveries (` + deliveryCols + `) VALUES (` + placeholders(29) + `)
  ON CONFLICT (dedupe_key) WHERE dedupe_key IS NOT NULL DO NOTHING`
 
@@ -381,7 +381,7 @@ func (r outboxRepo) CountByStatus(ctx context.Context, f store.DeliveryFilter) (
 	where, args := deliveryWhere(f)
 	q := `SELECT status, COUNT(*) FROM deliveries`
 	if len(where) > 0 {
-		q += ` WHERE ` + strings.Join(where, " AND ") //nolint:gosec // G202: clauses are constants with bound values
+		q += ` WHERE ` + strings.Join(where, " AND ") // #nosec G202 -- clauses are constants with bound values
 	}
 	q += ` GROUP BY status`
 	rows, err := r.s.rdb.QueryContext(ctx, q, args...)
@@ -417,7 +417,7 @@ func (r outboxRepo) List(ctx context.Context, f store.DeliveryFilter, p store.Pa
 	limit := clampLimit(p.Limit)
 	q := `SELECT ` + deliveryCols + ` FROM deliveries`
 	if len(where) > 0 {
-		q += ` WHERE ` + strings.Join(where, " AND ") //nolint:gosec // G202: clauses are constants with bound values
+		q += ` WHERE ` + strings.Join(where, " AND ") // #nosec G202 -- clauses are constants with bound values
 	}
 	q += ` ORDER BY created_at DESC, id DESC LIMIT ?`
 	args = append(args, limit+1)

@@ -192,7 +192,7 @@ func (s *Service) createSession(r *http.Request, ip string) (token, csrf string,
 }
 
 func (s *Service) sessionCookie(value string, maxAge int) *http.Cookie {
-	return &http.Cookie{ //nolint:gosec // Secure follows admin.cookie_secure (default true; false is a documented dev-only setting)
+	return &http.Cookie{ // #nosec G124 -- Secure follows admin.cookie_secure (default true; false is a documented dev-only setting)
 		Name:     s.CookieName(),
 		Value:    value,
 		Path:     "/",

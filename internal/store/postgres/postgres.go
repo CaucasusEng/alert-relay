@@ -93,8 +93,8 @@ func Open(ctx context.Context, opts Options) (*Store, error) {
 		// The pgx error text can echo parts of the DSN; keep it out.
 		return nil, errors.New("postgres: database DSN is invalid")
 	}
-	cfg.MaxConns = int32(min(opts.MaxConns, 1<<30)) //nolint:gosec // bounded by the min above
-	cfg.MinConns = int32(min(opts.MinConns, 1<<30)) //nolint:gosec // bounded by the min above
+	cfg.MaxConns = int32(min(opts.MaxConns, 1<<30)) // #nosec G115 -- bounded by the min above
+	cfg.MinConns = int32(min(opts.MinConns, 1<<30)) // #nosec G115 -- bounded by the min above
 	cfg.MaxConnLifetime = opts.ConnMaxLifetime
 	cfg.ConnConfig.ConnectTimeout = opts.ConnectTimeout
 

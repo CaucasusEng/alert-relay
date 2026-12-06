@@ -91,7 +91,7 @@ func (r requestRepo) CountByOutcome(ctx context.Context, f store.RequestFilter) 
 	where, args := requestWhere(f)
 	q := `SELECT outcome, COUNT(*) FROM requests`
 	if len(where) > 0 {
-		q += ` WHERE ` + strings.Join(where, " AND ") //nolint:gosec // G202: clauses are constants with bound values
+		q += ` WHERE ` + strings.Join(where, " AND ") // #nosec G202 -- clauses are constants with bound values
 	}
 	q += ` GROUP BY outcome`
 	rows, err := r.s.rdb.QueryContext(ctx, q, args...)
@@ -143,7 +143,7 @@ func (r requestRepo) List(ctx context.Context, f store.RequestFilter, p store.Pa
 	limit := clampLimit(p.Limit)
 	q := `SELECT ` + requestCols + ` FROM requests`
 	if len(where) > 0 {
-		q += ` WHERE ` + strings.Join(where, " AND ") //nolint:gosec // G202: clauses are constants with bound values
+		q += ` WHERE ` + strings.Join(where, " AND ") // #nosec G202 -- clauses are constants with bound values
 	}
 	q += ` ORDER BY received_at DESC, id DESC LIMIT ?`
 	args = append(args, limit+1)

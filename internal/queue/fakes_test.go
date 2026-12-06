@@ -252,6 +252,27 @@ func (m *fakeMaint) Purge(_ context.Context, p store.PurgeParams) (store.PurgeRe
 	return m.results[i], nil
 }
 
+// callCount returns how many times Purge was called.
+func (m *fakeMaint) callCount() int {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return len(m.calls)
+}
+
+// snapshot returns copies of the recorded Purge parameters and call times.
+func (m *fakeMaint) snapshot() ([]store.PurgeParams, []time.Time) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return append([]store.PurgeParams(nil), m.calls...), append([]time.Time(nil), m.times...)
+}
+
+// setResults sets the scripted Purge results.
+func (m *fakeMaint) setResults(r []store.PurgeResult) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.results = r
+}
+
 type fakeStore struct {
 	outbox *fakeOutbox
 	conns  *fakeConns
@@ -300,6 +321,14 @@ func (m *fakeMetrics) QueueDepth(p, l, d int64) {
 	defer m.mu.Unlock()
 	m.depth = [3]int64{p, l, d}
 }
+
+// queueDepth returns the last values reported to QueueDepth.
+func (m *fakeMetrics) queueDepth() [3]int64 {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.depth
+}
+
 func (m *fakeMetrics) RetentionDeleted(t string, n int64) { m.rec("retention:%s:%d", t, n) }
 
 // step is one scripted provider response.

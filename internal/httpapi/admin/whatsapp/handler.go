@@ -116,7 +116,7 @@ func New(cfg Config) (*Handler, error) {
 		ctl:        cfg.Controller,
 		guard:      cfg.Guard,
 		log:        cfg.Logger,
-		maxStreams: int32(min(cfg.MaxStreams, 1<<20)), //nolint:gosec // clamped above
+		maxStreams: int32(min(cfg.MaxStreams, 1<<20)), // #nosec G115 -- clamped above
 		heartbeat:  cfg.Heartbeat,
 		poll:       cfg.StatusPoll,
 		done:       make(chan struct{}),

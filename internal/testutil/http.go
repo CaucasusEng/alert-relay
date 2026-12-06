@@ -64,7 +64,7 @@ func Do(t testing.TB, client *http.Client, req *http.Request) Response {
 			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 		}
 	}
-	resp, err := client.Do(req)
+	resp, err := client.Do(req) // #nosec G704 -- test helper: the URL is a test server the caller started
 	if err != nil {
 		t.Fatalf("%s %s: %v", req.Method, req.URL.Redacted(), err)
 	}

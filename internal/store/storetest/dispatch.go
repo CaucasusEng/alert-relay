@@ -114,7 +114,7 @@ func dispatchClaimIDsConcurrent(t *testing.T, e *env) {
 	)
 	for w := range 4 {
 		wg.Go(func() {
-			owner := string(rune('a' + w))
+			owner := string(rune('a' + w)) // #nosec G115 -- w is 0 to 3
 			got, err := e.dispatch().ClaimIDs(e.ctx, store.ClaimIDsParams{Owner: owner, Now: base, Lease: time.Minute, IDs: all})
 			if !assert.NoError(t, err) {
 				return
