@@ -1,0 +1,23 @@
+{{- /* whatsapp / alertmanager */ -}}
+{{ statusEmoji .Status }} {{ bold .Title }}
+{{- range .Alerts }}
+
+{{ statusEmoji .Status }} {{ bold .Name }}{{ with .Labels.severity }} [{{ . }}]{{ end }}
+{{- if not $.Compact }}
+{{- with .Annotations.summary }}
+{{ . | oneline | truncate 300 }}{{ end }}
+{{- with .Annotations.description }}
+{{ . | oneline | truncate 500 }}{{ end }}
+{{- end }}
+{{- with .Labels.instance }}
+Instance: {{ . }}{{ end }}
+Started: {{ date "2006-01-02 15:04 MST" .StartsAtUnix }}
+{{- if .Ended }}
+Ended: {{ date "2006-01-02 15:04 MST" .EndsAtUnix }} ({{ duration .DurationSeconds }}){{ end }}
+{{- if not $.Compact }}{{ with .GeneratorURL }}
+{{ . }}{{ end }}{{ end }}
+{{- end }}
+{{- if .More }}
+
+… and {{ .More }} more {{ plural .More "alert" "alerts" }}
+{{- end }}

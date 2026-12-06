@@ -1,0 +1,22 @@
+# Grafana webhook contact point
+1. In Grafana open Alerting > Contact points > Add contact point.
+2. Integration: Webhook. URL: https://relay.example.com/webhook/telegram/5f0c9a1e7b3d4c28a6e1b9d04f7a3c55
+3. Optional Webhook settings > HTTP Basic Authentication: Username relay, Password <SECRET>.
+4. Click Test to send a test notification, then Save contact point.
+5. Add the contact point to a notification policy (Alerting > Notification policies) so alerts reach it.
+
+## Provisioning file (provisioning/alerting/alert-relay.yaml) (yaml)
+```yaml
+apiVersion: 1
+contactPoints:
+  - orgId: 1
+    name: alert-relay
+    receivers:
+      - uid: alert-relay-webhook
+        type: webhook
+        settings:
+          url: 'https://relay.example.com/webhook/telegram/5f0c9a1e7b3d4c28a6e1b9d04f7a3c55'
+          httpMethod: POST
+          username: 'relay'
+          password: '<SECRET>'
+```

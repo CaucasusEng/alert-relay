@@ -1,0 +1,113 @@
+name: Bug report
+description: Something does not work, or works differently than described.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please remove secrets before you paste anything: bot tokens, webhook secrets, passwords, encryption keys, and phone numbers or chat names from WhatsApp.
+        For a security problem, do not use this form. See the security policy.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Say what you did and what you saw.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it happen?
+      description: Numbered steps, starting from a fresh start if you can.
+      placeholder: |
+        1. Create an endpoint for Grafana with a Telegram bot
+        2. Send a test message
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The output of `alert-relay version`, or the image tag, or the footer of the admin page.
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: run
+    attributes:
+      label: How do you run it?
+      options:
+        - Docker image
+        - Docker Compose
+        - Binary
+        - From source (make dev / make run)
+    validations:
+      required: true
+  - type: dropdown
+    id: database
+    attributes:
+      label: Database
+      options:
+        - SQLite
+        - PostgreSQL
+    validations:
+      required: true
+  - type: dropdown
+    id: queue
+    attributes:
+      label: Queue
+      options:
+        - Local (database only)
+        - Redis
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where does it happen?
+      multiple: true
+      options:
+        - Receiving alerts (Grafana)
+        - Receiving alerts (Alertmanager)
+        - Telegram
+        - WhatsApp
+        - Message template or preview
+        - Routing rules, muting or tags
+        - Web admin
+        - Configuration
+        - Docker or deployment
+        - Other
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or error message
+      description: The relevant lines only. Secrets are hidden in Alert Relay's own logs, but please check before you paste.
+      render: text
+  - type: textarea
+    id: payload
+    attributes:
+      label: Alert payload (if it is about an alert that was not understood)
+      description: The JSON that Grafana or Alertmanager sent, with private values removed.
+      render: json
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?
+      description: Screenshots, your configuration (without secrets), what you already tried.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send
+      options:
+        - label: I removed secrets, phone numbers and chat names from everything above.
+          required: true
+        - label: I looked for an existing issue about this.
+          required: true

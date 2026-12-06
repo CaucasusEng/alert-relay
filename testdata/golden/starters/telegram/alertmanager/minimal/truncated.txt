@@ -1,0 +1,5 @@
+🔥 <b>[FIRING:2] HighLatency</b>
+2 firing, 0 resolved
+🔥 HighLatency
+🔥 HighLatency
+… and 3 more alerts

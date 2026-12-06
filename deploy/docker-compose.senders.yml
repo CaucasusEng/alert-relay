@@ -1,0 +1,50 @@
+# deploy/docker-compose.senders.yml - LOCAL DEVELOPMENT ONLY. DO NOT USE IN PRODUCTION.
+#
+# A real Grafana and a real Prometheus Alertmanager that send webhooks to the
+# alert-relay dev server running on your machine (`make dev`), so you can watch
+# real sender payloads flow through the whole pipeline.
+#
+#   make dev                 # in one terminal: the relay on http://localhost:8080
+#   make dev-senders-up      # creates two endpoints, writes the sender configs, starts both
+#   make dev-senders-alerts  # fires random alerts through Alertmanager until Ctrl-C
+#   make dev-senders-down    # stops both and removes the generated configs
+#
+# Grafana http://127.0.0.1:3000 (admin / dev-only-grafana) already has three alert
+# rules on a random-walk data source, so alerts fire and resolve by themselves.
+# Alertmanager http://127.0.0.1:9093 receives the alerts from `make dev-senders-alerts`.
+# Both reach the relay through host.docker.internal; the relay itself stays bound to
+# 127.0.0.1. Everything here is bound to loopback and the password is a public,
+# DEV-ONLY value.
+name: alert-relay-dev
+
+services:
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+    ports:
+      - "127.0.0.1:9093:9093"
+    volumes:
+      # Written by `make dev-senders-up` (it contains the endpoint secret).
+      - ./dev-senders/.generated/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  grafana:
+    image: grafana/grafana:11.6.0
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: dev-only-grafana # DEV ONLY, public
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      # alerting/contact-points.yaml is written by `make dev-senders-up` (it contains the endpoint secret).
+      - ./dev-senders/grafana/provisioning:/etc/grafana/provisioning:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

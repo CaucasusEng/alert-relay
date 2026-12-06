@@ -1,0 +1,28 @@
+🔥 <b>[FIRING:2] HighLatency (Applications warning)</b>
+2 firing, 0 resolved
+
+🔥 <b>HighLatency</b> (warning)
+description: The p95 request latency has been above 500ms for 10 minutes.
+summary: p95 latency above 500ms
+alertname = <code>HighLatency</code>
+grafana_folder = <code>Applications</code>
+instance = <code>api-01</code>
+severity = <code>warning</code>
+Values: <code>[ var='B' labels={instance=api-01} value=0.71 ], [ var='C' labels={instance=api-01} value=1 ]</code>
+Started: 2026-12-04 09:00:00 UTC
+<a href="https://grafana.example.com/alerting/silence/new?alertmanager=grafana&amp;matcher=__alert_rule_uid__%3Dae9h4ps7k2e8nd&amp;matcher=instance%3Dapi-01&amp;matcher=severity%3Dwarning&amp;orgId=1">Silence</a>
+<a href="https://grafana.example.com/alerting/grafana/ae9h4ps7k2e8nd/view?orgId=1">Rule</a>
+
+🔥 <b>HighLatency</b> (warning)
+description: The p95 request latency has been above 500ms for 10 minutes.
+summary: p95 latency above 500ms
+alertname = <code>HighLatency</code>
+grafana_folder = <code>Applications</code>
+instance = <code>api-02</code>
+severity = <code>warning</code>
+Values: <code>[ var='B' labels={instance=api-02} value=0.66 ], [ var='C' labels={instance=api-02} value=1 ]</code>
+Started: 2026-12-04 09:00:00 UTC
+<a href="https://grafana.example.com/alerting/silence/new?alertmanager=grafana&amp;matcher=__alert_rule_uid__%3Dae9h4ps7k2e8nd&amp;matcher=instance%3Dapi-02&amp;matcher=severity%3Dwarning&amp;orgId=1">Silence</a>
+<a href="https://grafana.example.com/alerting/grafana/ae9h4ps7k2e8nd/view?orgId=1">Rule</a>
+
+<i>… and 3 more alerts</i>

@@ -1,0 +1,45 @@
+{
+  "url": "https://relay.example.com/webhook/telegram/<ID>",
+  "method": "POST",
+  "auth": {
+    "mode": "header",
+    "header_name": "X-Relay-Token"
+  },
+  "secret_placeholder": "<SECRET>",
+  "notes": [
+    "With Alertmanager a 4xx response (wrong secret) drops that notification; only 5xx is retried.",
+    "Set server.public_url so this URL is correct behind a proxy."
+  ],
+  "warnings": [],
+  "guides": [
+    {
+      "source": "alertmanager",
+      "title": "Alertmanager receiver",
+      "steps": [
+        "Add the receiver below to the receivers section of alertmanager.yml and route alerts to it (merge it into your existing route tree).",
+        "Replace <SECRET> with the endpoint secret.",
+        "Validate with amtool check-config alertmanager.yml, then reload Alertmanager (SIGHUP or POST /-/reload).",
+        "A 4xx answer from this relay (for example a wrong secret) makes Alertmanager drop that notification; only 5xx and network errors are retried.",
+        "Tags (optional): attach your own small labels to every alert this sender posts, for example env=prod or team=db. Either add them to the URL as args (see the first example below) or, if the sender can add headers, send one header per tag (second example). Tags then show up in message templates as {{ .Tags.env }} and in routing rules as tag.env. Do not put secrets in tags: they appear in logs and in the messages sent to your chat."
+      ],
+      "snippets": [
+        {
+          "title": "alertmanager.yml (receivers and route)",
+          "language": "yaml",
+          "content": "receivers:\n  - name: alert-relay\n    webhook_configs:\n      - url: 'https://relay.example.com/webhook/telegram/<ID>'\n        send_resolved: true\n        max_alerts: 0\n        http_config:\n          http_headers:\n            'X-Relay-Token':\n              secrets: ['<SECRET>']\nroute:\n  receiver: alert-relay\n  group_by: ['alertname']\n"
+        },
+        {
+          "title": "Tags as URL args",
+          "language": "text",
+          "content": "https://relay.example.com/webhook/telegram/<ID>?env=prod&team=db"
+        },
+        {
+          "title": "Tags as headers",
+          "language": "text",
+          "content": "X-Alert-Relay-Tag-Env: prod\nX-Alert-Relay-Tag-Team: db"
+        }
+      ]
+    }
+  ]
+}
+

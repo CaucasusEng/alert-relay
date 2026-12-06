@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "warnings": [
+    {
+      "code": "no_more_ref",
+      "message": "template never prints .More; a footer is appended when alerts are hidden",
+      "line": 0
+    },
+    {
+      "code": "unused_compact",
+      "message": "template does not use .Compact; the compact fitting pass is skipped",
+      "line": 0
+    },
+    {
+      "code": "unknown_label",
+      "message": "The label \"sevrity\" has not appeared in any alert received by this endpoint. Did you mean \"severity\"? If it is missing, nothing is shown.",
+      "line": 1,
+      "column": 61,
+      "key": "sevrity",
+      "suggest": "severity"
+    },
+    {
+      "code": "unknown_annotation",
+      "message": "The annotation \"sumary\" has not appeared in any alert received by this endpoint. Did you mean \"summary\"? If it is missing, nothing is shown.",
+      "line": 1,
+      "column": 88,
+      "key": "sumary",
+      "suggest": "summary"
+    },
+    {
+      "code": "unknown_tag",
+      "message": "The tag \"env\" is not set on this endpoint and was not sent with any recent alert. If it is missing, nothing is shown.",
+      "line": 1,
+      "column": 108,
+      "key": "env"
+    }
+  ]
+}
+

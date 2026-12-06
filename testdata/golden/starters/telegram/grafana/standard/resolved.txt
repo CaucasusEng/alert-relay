@@ -1,0 +1,11 @@
+✅ <b>[RESOLVED] HighCPU (Infrastructure web-01 critical)</b>
+
+✅ <b>HighCPU</b> (critical)
+Folder: Infrastructure
+CPU usage above 90% for 5m
+CPU usage on the host has stayed above 90% for the last 5 minutes.
+<code>[ var='B' labels={instance=web-01} value=41.7 ], [ var='C' labels={instance=web-01} value=0 ]</code>
+Started: 2026-12-04 09:00:00 UTC
+Ended: 2026-12-04 09:08:00 UTC (8m 0s)
+<a href="https://grafana.example.com/alerting/silence/new?alertmanager=grafana&amp;matcher=__alert_rule_uid__%3Dce3k9xm1p4b7ka&amp;matcher=instance%3Dweb-01&amp;matcher=severity%3Dcritical&amp;orgId=1">Silence</a>
+<a href="https://grafana.example.com/alerting/grafana/ce3k9xm1p4b7ka/view?orgId=1">Rule</a>

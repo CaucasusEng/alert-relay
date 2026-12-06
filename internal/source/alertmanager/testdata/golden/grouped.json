@@ -1,0 +1,105 @@
+{
+  "Source": "alertmanager",
+  "Format": "alertmanager-v4",
+  "Receiver": "team-ops-webhook",
+  "Status": "firing",
+  "GroupKey": "{}:{alertname=\"DiskSpaceLow\"}",
+  "GroupLabels": {
+    "alertname": "DiskSpaceLow"
+  },
+  "CommonLabels": {
+    "alertname": "DiskSpaceLow",
+    "job": "node",
+    "severity": "critical"
+  },
+  "CommonAnnotations": {
+    "summary": "Less than 10% disk space left"
+  },
+  "ExternalURL": "http://alertmanager.example.com:9093",
+  "Version": "4",
+  "TruncatedAlerts": 0,
+  "Alerts": [
+    {
+      "Status": "firing",
+      "Labels": {
+        "alertname": "DiskSpaceLow",
+        "instance": "db-01:9100",
+        "job": "node",
+        "severity": "critical"
+      },
+      "Annotations": {
+        "description": "Filesystem on db-01:9100 has less than 10% free space.",
+        "summary": "Less than 10% disk space left"
+      },
+      "StartsAt": "2026-12-04T09:00:00Z",
+      "EndsAt": "0001-01-01T00:00:00Z",
+      "GeneratorURL": "http://prometheus.example.com:9090/graph?g0.expr=node_filesystem_avail_bytes%20%2F%20node_filesystem_size_bytes%20%3C%200.1\u0026g0.tab=1",
+      "Fingerprint": "4d8a2e6b10c93f57",
+      "SilenceURL": "",
+      "DashboardURL": "",
+      "PanelURL": "",
+      "ImageURL": "",
+      "ValueString": "",
+      "RuleUID": "",
+      "Values": null,
+      "OrgID": 0
+    },
+    {
+      "Status": "firing",
+      "Labels": {
+        "alertname": "DiskSpaceLow",
+        "instance": "db-02:9100",
+        "job": "node",
+        "severity": "critical"
+      },
+      "Annotations": {
+        "description": "Filesystem on db-02:9100 has less than 10% free space.",
+        "summary": "Less than 10% disk space left"
+      },
+      "StartsAt": "2026-12-04T09:02:00Z",
+      "EndsAt": "0001-01-01T00:00:00Z",
+      "GeneratorURL": "http://prometheus.example.com:9090/graph?g0.expr=node_filesystem_avail_bytes%20%2F%20node_filesystem_size_bytes%20%3C%200.1\u0026g0.tab=1",
+      "Fingerprint": "5e9b3f7c21da4068",
+      "SilenceURL": "",
+      "DashboardURL": "",
+      "PanelURL": "",
+      "ImageURL": "",
+      "ValueString": "",
+      "RuleUID": "",
+      "Values": null,
+      "OrgID": 0
+    },
+    {
+      "Status": "resolved",
+      "Labels": {
+        "alertname": "DiskSpaceLow",
+        "instance": "db-03:9100",
+        "job": "node",
+        "severity": "critical"
+      },
+      "Annotations": {
+        "description": "Filesystem on db-03:9100 has less than 10% free space.",
+        "summary": "Less than 10% disk space left"
+      },
+      "StartsAt": "2026-12-04T09:00:00Z",
+      "EndsAt": "2026-12-04T09:07:00Z",
+      "GeneratorURL": "http://prometheus.example.com:9090/graph?g0.expr=node_filesystem_avail_bytes%20%2F%20node_filesystem_size_bytes%20%3C%200.1\u0026g0.tab=1",
+      "Fingerprint": "6fac408d32eb5179",
+      "SilenceURL": "",
+      "DashboardURL": "",
+      "PanelURL": "",
+      "ImageURL": "",
+      "ValueString": "",
+      "RuleUID": "",
+      "Values": null,
+      "OrgID": 0
+    }
+  ],
+  "NotificationReason": "some alerts resolved",
+  "RouteLabels": {},
+  "OrgID": 0,
+  "Title": "",
+  "State": "",
+  "Message": "",
+  "ReceivedAt": "2026-12-04T09:30:00Z"
+}

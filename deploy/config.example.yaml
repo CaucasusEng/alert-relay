@@ -1,0 +1,157 @@
+# deploy/config.example.yaml - every key shown with its default unless noted.
+#
+# Precedence (later wins): built-in defaults < this file < environment < flags.
+# Environment variable for a key: ALERT_RELAY_ + the dotted key upper-cased with
+# "." replaced by "__" (queue.max_attempts -> ALERT_RELAY_QUEUE__MAX_ATTEMPTS).
+# Lists are comma-separated; booleans accept true|false|1|0. Unknown keys and
+# unknown ALERT_RELAY_* variables are errors. Every key except the five secrets
+# also exists as a flag: --queue.max_attempts=5.
+#
+# Secrets (database.dsn, admin.password_hash, crypto.keys, metrics.token,
+# queue.redis.password) have no default and no flag; supply them through the
+# environment:
+#   ALERT_RELAY_DATABASE__DSN, ALERT_RELAY_ADMIN__PASSWORD_HASH,
+#   ALERT_RELAY_CRYPTO__KEYS__K1, ALERT_RELAY_METRICS__TOKEN,
+#   ALERT_RELAY_QUEUE__REDIS__PASSWORD
+# Validate this file with (secrets from the environment, as documented above):
+#   ALERT_RELAY_ADMIN__PASSWORD_HASH="$(alert-relay hash-password)" \
+#   ALERT_RELAY_CRYPTO__KEYS__K1="$(alert-relay gen-key)" \
+#   alert-relay config check --config deploy/config.example.yaml
+# (config check prints the effective configuration with secrets redacted.)
+#
+# Containers: deploy/docker-compose.yml mounts this very file read-only at
+# /etc/alert-relay/config.yaml (ALERT_RELAY_CONFIG) and overrides per deployment
+# through the environment: ALERT_RELAY_SERVER__PUBLIC_URL, ALERT_RELAY_DATABASE__*,
+# ALERT_RELAY_ADMIN__COOKIE_SECURE and the secrets. The image sets
+# ALERT_RELAY_DATABASE__PATH=/data/alert-relay.db (keep /data on a volume).
+# `alert-relay hash-password` reads the password from stdin.
+
+server:
+  listen: ":8080"                           # main listener: ingest, admin API, web, health
+  public_url: "https://relay.example.com"   # used for setup snippets and CSRF origin check; default "" (derive from Host)
+  read_header_timeout: 10s
+  read_timeout: 30s
+  write_timeout: 30s
+  idle_timeout: 120s
+  shutdown_timeout: 30s                     # total graceful-shutdown budget, at least 5s
+  trusted_proxies: []                       # e.g. ["10.0.0.0/8"] behind a reverse proxy
+  tls: { cert_file: "", key_file: "" }      # optional built-in TLS; both or neither
+  hsts: false
+
+database:
+  driver: sqlite                            # postgres | sqlite
+  path: ./data/alert-relay.db               # sqlite only
+  # dsn: "postgres://relay:***@db:5432/relay?sslmode=disable"   # postgres only, use ALERT_RELAY_DATABASE__DSN
+  migrate: true
+  connect_timeout: 10s
+  max_conns: 20                             # postgres only
+  min_conns: 2                              # postgres only
+  conn_max_lifetime: 30m                    # postgres only
+  sqlite: { busy_timeout: 5s, read_conns: 4 }   # sqlite only
+
+log:
+  format: text                              # text | json
+  level: info                               # debug | info | warn | error
+  output: stdout                            # stdout | stderr | /path/to/file (append, 0600)
+  add_source: false
+
+metrics:
+  enabled: false                            # false: no registry, no collectors, no route
+  path: /metrics
+  listen: ""                                # e.g. ":9090" for a separate listener
+  # token: set via ALERT_RELAY_METRICS__TOKEN (16+ characters; scrapes then need a Bearer token)
+
+admin:
+  enabled: true
+  username: admin
+  # password_hash: set via ALERT_RELAY_ADMIN__PASSWORD_HASH (create with: alert-relay hash-password)
+  session_ttl: 12h
+  idle_timeout: 2h
+  cookie_secure: true                       # false only for plain-HTTP local development
+  login_attempts_per_min: 5
+  allowed_origins: []                       # extra origins for the CSRF check, e.g. ["https://ops.example.com"]
+
+crypto:
+  active_key_id: k1
+  # keys: { k1: "<base64 of 32 random bytes>" }   # use ALERT_RELAY_CRYPTO__KEYS__K1; create with: alert-relay gen-key
+
+ingest:
+  max_body_bytes: 1048576
+  max_alerts: 500
+  require_content_type: true
+  # Limits for unauthenticated or invalid traffic only (valid alerts are never rate limited).
+  auth_failure_limit_per_min: 30
+  invalid_payload_limit_per_min: 60
+  unknown_endpoint_limit_per_min: 60
+  replay_window: 5m
+  endpoint_cache_ttl: 15s
+  store_payloads: true
+
+render:
+  timeout: 500ms
+  max_template_bytes: 16384
+  max_output_bytes: 65536
+  max_steps: 200000
+  max_concurrency: 8
+  timezone: UTC
+  emoji: true
+
+queue:
+  driver: local                             # local | redis (see the queue.redis block below)
+  workers: 4
+  poll_interval: 500ms
+  claim_batch: 10
+  lease_duration: 2m                        # must exceed send_timeout
+  send_timeout: 60s
+  max_attempts: 12
+  backoff: { initial: 10s, max: 15m, multiplier: 2.0, jitter: 0.2 }
+  max_age: 6h
+  max_depth: 5000
+  retry_after: 30s
+  max_inline_wait: 2s
+  # queue.redis applies to queue.driver=redis ONLY: with driver local every key below must stay at its
+  # default (setting one is a validation error). Redis only carries "which delivery id is due when";
+  # the SQL database stays the source of truth, so Redis may be flushed or lost without losing a message.
+  redis:
+    addr: ""                                # host:port, required when driver=redis, e.g. "redis:6379"
+    username: ""                            # optional ACL user (needs the password)
+    # password: set via ALERT_RELAY_QUEUE__REDIS__PASSWORD (a secret: never in this file)
+    db: 0
+    tls: { enabled: false, ca_file: "", server_name: "" }   # enabled: true for any Redis beyond a trusted private network
+    key_prefix: "alert-relay:"              # keys: <prefix>due; instances sharing a prefix share one queue
+    dial_timeout: 2s
+    read_timeout: 2s
+    write_timeout: 2s
+    reconcile_interval: 5s                  # re-announces due database rows that Redis does not know
+    lease_timeout: 3m                       # visibility timeout of a taken id; must exceed queue.lease_duration
+
+dedupe:
+  idempotency_window: 2m
+  default_repeat_window: 4h
+
+retention:
+  deliveries: 336h
+  requests: 336h
+  payloads: 72h                             # must not exceed requests
+  cleanup_interval: 15m
+  batch_size: 1000
+
+ratelimits:
+  telegram: { bot_per_sec: 25, chat_per_sec: 1, chat_burst: 3, group_per_min: 20, group_burst: 5 }
+  whatsapp: { min_interval: 4s, jitter: 2s, per_minute: 10, daily_cap: 500 }   # UNVERIFIED conservative defaults
+
+telegram:
+  enabled: true
+  api_base_url: "https://api.telegram.org"  # https; http only for loopback hosts
+  http_timeout: 15s
+  max_message_length: 4000
+
+whatsapp:
+  enabled: false
+  device_name: Alert Relay                  # shown under "Linked devices" on the phone; read at pairing
+  pairing: { terminal: false, timeout: 3m }
+  max_message_length: 4096
+  send_timeout: 30s
+  reconnect: { initial: 5s, max: 5m }
+  single_instance_lock: true                # effective only with postgres
+  log_level: warn

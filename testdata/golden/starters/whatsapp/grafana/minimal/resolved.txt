@@ -1,0 +1,3 @@
+✅ *[RESOLVED] HighCPU (Infrastructure web-01 critical)*
+0 firing, 1 resolved
+✅ HighCPU

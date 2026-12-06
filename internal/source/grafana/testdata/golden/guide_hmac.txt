@@ -1,0 +1,24 @@
+# Grafana webhook contact point
+1. In Grafana open Alerting > Contact points > Add contact point.
+2. Integration: Webhook. URL: https://relay.example.com/webhook/telegram/5f0c9a1e7b3d4c28a6e1b9d04f7a3c55
+3. Optional Webhook settings > HMAC Signature (Grafana 12.0 or later): Secret <SECRET>, Header X-Grafana-Alerting-Signature.
+4. Without a Timestamp Header there is no replay protection (Grafana's design); setting one is recommended.
+5. Click Test to send a test notification, then Save contact point.
+6. Add the contact point to a notification policy (Alerting > Notification policies) so alerts reach it.
+
+## Provisioning file (provisioning/alerting/alert-relay.yaml) (yaml)
+```yaml
+apiVersion: 1
+contactPoints:
+  - orgId: 1
+    name: alert-relay
+    receivers:
+      - uid: alert-relay-webhook
+        type: webhook
+        settings:
+          url: 'https://relay.example.com/webhook/telegram/5f0c9a1e7b3d4c28a6e1b9d04f7a3c55'
+          httpMethod: POST
+          hmacConfig:
+            secret: '<SECRET>'
+            header: 'X-Grafana-Alerting-Signature'
+```

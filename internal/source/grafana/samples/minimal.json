@@ -1,0 +1,41 @@
+{
+  "receiver": "webhook-ops",
+  "status": "firing",
+  "alerts": [
+    {
+      "status": "firing",
+      "labels": {
+        "alertname": "TestAlert",
+        "instance": "example.local:9100"
+      },
+      "annotations": {
+        "summary": "Notification test"
+      },
+      "startsAt": "2026-12-04T09:00:00Z",
+      "endsAt": "0001-01-01T00:00:00Z",
+      "generatorURL": "",
+      "fingerprint": "57c6d9296de2cad1",
+      "silenceURL": "https://grafana.example.com/alerting/silence/new?alertmanager=grafana&matcher=alertname%3DTestAlert&matcher=instance%3Dexample.local%3A9100&orgId=1",
+      "dashboardURL": "",
+      "panelURL": "",
+      "values": null,
+      "valueString": ""
+    }
+  ],
+  "groupLabels": {},
+  "commonLabels": {
+    "alertname": "TestAlert",
+    "instance": "example.local:9100"
+  },
+  "commonAnnotations": {
+    "summary": "Notification test"
+  },
+  "externalURL": "https://grafana.example.com",
+  "version": "1",
+  "groupKey": "{alertname=\"TestAlert\", instance=\"example.local:9100\"}",
+  "truncatedAlerts": 0,
+  "orgId": 1,
+  "title": "[FIRING:1]  (TestAlert example.local:9100)",
+  "state": "alerting",
+  "message": "**Firing**\n\nValue: [no value]\nLabels:\n - alertname = TestAlert\n - instance = example.local:9100\nAnnotations:\n - summary = Notification test\nSilence: https://grafana.example.com/alerting/silence/new?alertmanager=grafana&matcher=alertname%3DTestAlert&matcher=instance%3Dexample.local%3A9100&orgId=1\n"
+}

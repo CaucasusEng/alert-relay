@@ -1,0 +1,57 @@
+{
+  "receiver": "team-ops-webhook",
+  "status": "firing",
+  "alerts": [
+    {
+      "status": "firing",
+      "labels": {
+        "alertname": "HighLatency",
+        "instance": "api-01:8080",
+        "job": "api",
+        "severity": "warning"
+      },
+      "annotations": {
+        "description": "p95 latency on api-01:8080 is above 500ms.",
+        "summary": "p95 latency above 500ms"
+      },
+      "startsAt": "2026-12-04T09:00:00Z",
+      "endsAt": "0001-01-01T00:00:00Z",
+      "generatorURL": "http://prometheus.example.com:9090/graph?g0.expr=histogram_quantile(0.95%2C%20sum%20by%20(le%2C%20instance)%20(rate(http_request_duration_seconds_bucket%5B5m%5D)))%20%3E%200.5&g0.tab=1",
+      "fingerprint": "0b1c2d3e4f506172"
+    },
+    {
+      "status": "firing",
+      "labels": {
+        "alertname": "HighLatency",
+        "instance": "api-02:8080",
+        "job": "api",
+        "severity": "warning"
+      },
+      "annotations": {
+        "description": "p95 latency on api-02:8080 is above 500ms.",
+        "summary": "p95 latency above 500ms"
+      },
+      "startsAt": "2026-12-04T09:00:00Z",
+      "endsAt": "0001-01-01T00:00:00Z",
+      "generatorURL": "http://prometheus.example.com:9090/graph?g0.expr=histogram_quantile(0.95%2C%20sum%20by%20(le%2C%20instance)%20(rate(http_request_duration_seconds_bucket%5B5m%5D)))%20%3E%200.5&g0.tab=1",
+      "fingerprint": "1c2d3e4f50617283"
+    }
+  ],
+  "notification_reason": "new alerts added",
+  "groupLabels": {
+    "alertname": "HighLatency"
+  },
+  "commonLabels": {
+    "alertname": "HighLatency",
+    "job": "api",
+    "severity": "warning"
+  },
+  "commonAnnotations": {
+    "summary": "p95 latency above 500ms"
+  },
+  "routeLabels": {},
+  "externalURL": "http://alertmanager.example.com:9093",
+  "version": "4",
+  "groupKey": "{}:{alertname=\"HighLatency\"}",
+  "truncatedAlerts": 3
+}

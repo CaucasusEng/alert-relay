@@ -1,0 +1,29 @@
+{
+  "items": [
+    {
+      "id": "<UUID>",
+      "endpoint_id": "<ID>",
+      "request_id": "<UUID>",
+      "rule_name": "default",
+      "provider": "telegram",
+      "source": "alertmanager",
+      "status": "pending",
+      "attempts": 0,
+      "max_attempts": 8,
+      "alert_count": 1,
+      "group_key": "{}:{alertname=\"HighCPU\"}",
+      "message_preview": "🔥 <b>[FIRING:1] HighCPU</b>\n\n🔥 <b>HighCPU</b> (critical)\nCPU usage above 90%\nCPU usage on web-01:9100 has been above 90% for 5 minutes.\nInstance: <code>web-01:9100</code>\nJob: node\nStarted: 2026-12-04",
+      "last_error": "",
+      "dead_reason": "",
+      "provider_message_id": "",
+      "is_test": true,
+      "next_attempt_at": "2026-12-04T09:00:00Z",
+      "created_at": "2026-12-04T09:00:00Z",
+      "updated_at": "2026-12-04T09:00:00Z",
+      "delivered_at": null
+    }
+  ],
+  "next_cursor": "<CURSOR>",
+  "total": 2
+}
+

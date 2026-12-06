@@ -1,0 +1,5 @@
+🔥 *[FIRING:2] HighLatency (Applications warning)*
+2 firing, 0 resolved
+🔥 HighLatency
+🔥 HighLatency
+… and 3 more alerts

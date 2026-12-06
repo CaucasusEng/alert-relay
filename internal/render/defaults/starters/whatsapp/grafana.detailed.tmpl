@@ -1,0 +1,38 @@
+{{- /* starter: detailed, whatsapp / grafana */ -}}
+{{ statusEmoji .Status }} {{ bold (oneline .Title) }}
+{{ .Counts.Firing }} firing, {{ .Counts.Resolved }} resolved
+{{- with .Tags }}
+Tags:{{ range sorted . }} {{ .Key }}={{ .Value }}{{ end }}
+{{- end }}
+{{- range .Alerts }}
+
+{{ statusEmoji .Status }} {{ bold .Name }}{{ with .Labels.severity }} [{{ . }}]{{ end }}
+{{- if not $.Compact }}
+{{- range sorted .Annotations }}
+{{ .Key }}: {{ .Value | oneline | truncate 400 }}
+{{- end }}
+{{- range sorted .Labels }}
+{{ .Key }} = {{ .Value }}
+{{- end }}
+{{- with .ValueString }}
+Values: {{ . | oneline | truncate 300 }}{{ end }}
+{{- end }}
+{{- if .StartsAtUnix }}
+Started: {{ date "2006-01-02 15:04:05 MST" .StartsAtUnix }}{{ end }}
+{{- if .Ended }}
+Ended: {{ date "2006-01-02 15:04:05 MST" .EndsAtUnix }} ({{ duration .DurationSeconds }}){{ end }}
+{{- if not $.Compact }}
+{{- with .PanelURL }}
+Panel: {{ . }}{{ end }}
+{{- with .DashboardURL }}
+Dashboard: {{ . }}{{ end }}
+{{- with .SilenceURL }}
+Silence: {{ . }}{{ end }}
+{{- with .GeneratorURL }}
+Rule: {{ . }}{{ end }}
+{{- end }}
+{{- end }}
+{{- if .More }}
+
+… and {{ .More }} more {{ plural .More "alert" "alerts" }}
+{{- end }}

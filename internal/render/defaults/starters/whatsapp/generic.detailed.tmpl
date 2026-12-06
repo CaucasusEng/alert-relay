@@ -1,0 +1,27 @@
+{{- /* starter: detailed, whatsapp / generic */ -}}
+{{ statusEmoji .Status }} {{ bold .Title }}
+{{ .Counts.Firing }} firing, {{ .Counts.Resolved }} resolved
+{{- with .Tags }}
+Tags:{{ range sorted . }} {{ .Key }}={{ .Value }}{{ end }}
+{{- end }}
+{{- range .Alerts }}
+
+{{ statusEmoji .Status }} {{ bold .Name }}{{ with .Labels.severity }} [{{ . }}]{{ end }}
+{{- if not $.Compact }}
+{{- range sorted .Annotations }}
+{{ .Key }}: {{ .Value | oneline | truncate 400 }}
+{{- end }}
+{{- range sorted .Labels }}
+{{ .Key }} = {{ .Value }}
+{{- end }}
+{{- end }}
+Started: {{ date "2006-01-02 15:04:05 MST" .StartsAtUnix }}
+{{- if .Ended }}
+Ended: {{ date "2006-01-02 15:04:05 MST" .EndsAtUnix }} ({{ duration .DurationSeconds }}){{ end }}
+{{- if not $.Compact }}{{ with .GeneratorURL }}
+{{ . }}{{ end }}{{ end }}
+{{- end }}
+{{- if .More }}
+
+… and {{ .More }} more {{ plural .More "alert" "alerts" }}
+{{- end }}

@@ -1,0 +1,6 @@
+🔥 *[FIRING:1] (TestAlert example.local:9100)*
+
+🔥 *TestAlert*
+Notification test
+Started: 2026-12-04 09:00 UTC
+Silence: https://grafana.example.com/alerting/silence/new?alertmanager=grafana&matcher=alertname%3DTestAlert&matcher=instance%3Dexample.local%3A9100&orgId=1

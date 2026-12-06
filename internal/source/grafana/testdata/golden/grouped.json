@@ -1,0 +1,115 @@
+{
+  "Source": "grafana",
+  "Format": "grafana-unified",
+  "Receiver": "webhook-ops",
+  "Status": "firing",
+  "GroupKey": "{}:{alertname=\"DiskSpaceLow\"}",
+  "GroupLabels": {
+    "alertname": "DiskSpaceLow"
+  },
+  "CommonLabels": {
+    "alertname": "DiskSpaceLow",
+    "grafana_folder": "Infrastructure",
+    "severity": "critical"
+  },
+  "CommonAnnotations": {
+    "description": "The root filesystem has less than 10% free space.",
+    "summary": "Less than 10% disk space left"
+  },
+  "ExternalURL": "https://grafana.example.com",
+  "Version": "1",
+  "TruncatedAlerts": 0,
+  "Alerts": [
+    {
+      "Status": "firing",
+      "Labels": {
+        "alertname": "DiskSpaceLow",
+        "grafana_folder": "Infrastructure",
+        "instance": "db-01",
+        "severity": "critical"
+      },
+      "Annotations": {
+        "description": "The root filesystem has less than 10% free space.",
+        "summary": "Less than 10% disk space left"
+      },
+      "StartsAt": "2026-12-04T09:00:00Z",
+      "EndsAt": "0001-01-01T00:00:00Z",
+      "GeneratorURL": "https://grafana.example.com/alerting/grafana/de7q2wz8r1c5mb/view?orgId=1",
+      "Fingerprint": "6b2d0e7f91a34c58",
+      "SilenceURL": "https://grafana.example.com/alerting/silence/new?alertmanager=grafana\u0026matcher=__alert_rule_uid__%3Dde7q2wz8r1c5mb\u0026matcher=instance%3Ddb-01\u0026matcher=severity%3Dcritical\u0026orgId=1",
+      "DashboardURL": "",
+      "PanelURL": "",
+      "ImageURL": "",
+      "ValueString": "[ var='B' labels={instance=db-01} value=6.3 ], [ var='C' labels={instance=db-01} value=1 ]",
+      "RuleUID": "de7q2wz8r1c5mb",
+      "Values": {
+        "B": 6.3,
+        "C": 1
+      },
+      "OrgID": 1
+    },
+    {
+      "Status": "firing",
+      "Labels": {
+        "alertname": "DiskSpaceLow",
+        "grafana_folder": "Infrastructure",
+        "instance": "db-02",
+        "severity": "critical"
+      },
+      "Annotations": {
+        "description": "The root filesystem has less than 10% free space.",
+        "summary": "Less than 10% disk space left"
+      },
+      "StartsAt": "2026-12-04T09:02:00Z",
+      "EndsAt": "0001-01-01T00:00:00Z",
+      "GeneratorURL": "https://grafana.example.com/alerting/grafana/de7q2wz8r1c5mb/view?orgId=1",
+      "Fingerprint": "8c4e1a5d73b02f96",
+      "SilenceURL": "https://grafana.example.com/alerting/silence/new?alertmanager=grafana\u0026matcher=__alert_rule_uid__%3Dde7q2wz8r1c5mb\u0026matcher=instance%3Ddb-02\u0026matcher=severity%3Dcritical\u0026orgId=1",
+      "DashboardURL": "",
+      "PanelURL": "",
+      "ImageURL": "",
+      "ValueString": "[ var='B' labels={instance=db-02} value=8.9 ], [ var='C' labels={instance=db-02} value=1 ]",
+      "RuleUID": "de7q2wz8r1c5mb",
+      "Values": {
+        "B": 8.9,
+        "C": 1
+      },
+      "OrgID": 1
+    },
+    {
+      "Status": "resolved",
+      "Labels": {
+        "alertname": "DiskSpaceLow",
+        "grafana_folder": "Infrastructure",
+        "instance": "db-03",
+        "severity": "critical"
+      },
+      "Annotations": {
+        "description": "The root filesystem has less than 10% free space.",
+        "summary": "Less than 10% disk space left"
+      },
+      "StartsAt": "2026-12-04T09:00:00Z",
+      "EndsAt": "2026-12-04T09:06:00Z",
+      "GeneratorURL": "https://grafana.example.com/alerting/grafana/de7q2wz8r1c5mb/view?orgId=1",
+      "Fingerprint": "a1d7f3092e5b6c84",
+      "SilenceURL": "https://grafana.example.com/alerting/silence/new?alertmanager=grafana\u0026matcher=__alert_rule_uid__%3Dde7q2wz8r1c5mb\u0026matcher=instance%3Ddb-03\u0026matcher=severity%3Dcritical\u0026orgId=1",
+      "DashboardURL": "",
+      "PanelURL": "",
+      "ImageURL": "",
+      "ValueString": "[ var='B' labels={instance=db-03} value=24.5 ], [ var='C' labels={instance=db-03} value=0 ]",
+      "RuleUID": "de7q2wz8r1c5mb",
+      "Values": {
+        "B": 24.5,
+        "C": 0
+      },
+      "OrgID": 1
+    }
+  ],
+  "NotificationReason": "",
+  "RouteLabels": null,
+  "OrgID": 1,
+  "Title": "[FIRING:2, RESOLVED:1] DiskSpaceLow (Infrastructure critical)",
+  "State": "alerting",
+  "Message": "**Firing**\n\nValue: B=6.3, C=1\nLabels:\n - alertname = DiskSpaceLow\n - grafana_folder = Infrastructure\n - instance = db-01\n - severity = critical\nAnnotations:\n - description = The root filesystem has less than 10% free space.\n - summary = Less than 10% disk space left\nSource: https://grafana.example.com/alerting/grafana/de7q2wz8r1c5mb/view?orgId=1\nSilence: https://grafana.example.com/alerting/silence/new?alertmanager=grafana\u0026matcher=__alert_rule_uid__%3Dde7q2wz8r1c5mb\u0026matcher=instance%3Ddb-01\u0026matcher=severity%3Dcritical\u0026orgId=1\n\nValue: B=8.9, C=1\nLabels:\n - alertname = DiskSpaceLow\n - grafana_folder = Infrastructure\n - instance = db-02\n - severity = critical\nAnnotations:\n - description = The root filesystem has less than 10% free space.\n - summary = Less than 10% disk space left\nSource: https://grafana.example.com/alerting/grafana/de7q2wz8r1c5mb/view?orgId=1\nSilence: https://grafana.example.com/alerting/silence/new?alertmanager=grafana\u0026matcher=__alert_rule_uid__%3Dde7q2wz8r1c5mb\u0026matcher=instance%3Ddb-02\u0026matcher=severity%3Dcritical\u0026orgId=1\n\n\n**Resolved**\n\nValue: B=24.5, C=0\nLabels:\n - alertname = DiskSpaceLow\n - grafana_folder = Infrastructure\n - instance = db-03\n - severity = critical\nAnnotations:\n - description = The root filesystem has less than 10% free space.\n - summary = Less than 10% disk space left\nSource: https://grafana.example.com/alerting/grafana/de7q2wz8r1c5mb/view?orgId=1\nSilence: https://grafana.example.com/alerting/silence/new?alertmanager=grafana\u0026matcher=__alert_rule_uid__%3Dde7q2wz8r1c5mb\u0026matcher=instance%3Ddb-03\u0026matcher=severity%3Dcritical\u0026orgId=1\n",
+  "ReceivedAt": "2026-12-04T09:30:00Z"
+}

@@ -1,0 +1,11 @@
+{
+  "error": {
+    "code": "template_error",
+    "message": "template is invalid",
+    "fields": {
+      "template": "line 1: can't evaluate field Titel in type render.Data. Did you mean .Title?"
+    },
+    "request_id": "<UUID>"
+  }
+}
+

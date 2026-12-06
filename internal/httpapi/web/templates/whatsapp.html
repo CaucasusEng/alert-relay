@@ -1,0 +1,27 @@
+{{define "content"}}
+<h1>WhatsApp</h1>
+<p class="lede">Link a WhatsApp account so Alert Relay can send alerts to a phone number or a group.</p>
+{{if .WhatsApp}}
+<div id="root" aria-busy="true">{{template "loading"}}</div>
+{{else}}
+<div class="stack" id="whatsapp-off">
+<section class="panel" aria-labelledby="h-wa-off">
+<div class="head-row"><h2 id="h-wa-off">Connection</h2><span class="badge">Turned off</span></div>
+<p>WhatsApp sending is switched off on this server.</p>
+<h3>How to turn it on</h3>
+<ol class="guide-steps">
+<li>Open the server's config file and set <code>whatsapp.enabled: true</code>. Or set the environment variable <code>ALERT_RELAY_WHATSAPP__ENABLED=true</code>.</li>
+<li>Restart Alert Relay.</li>
+<li>Come back to this page and press <strong>Pair phone</strong>.</li>
+</ol>
+<p class="help">If you do not run this server yourself, ask whoever does.</p>
+<p><a class="btn" href="/help#h-whatsapp">Read more in Help</a></p>
+</section>
+<details class="advanced">
+<summary>What you need to know before you turn it on</summary>
+<p>WhatsApp does not offer an official way to do this. Alert Relay uses an unofficial connection, which WhatsApp's rules may not allow, and the number you link could be blocked.</p>
+<p>Use a dedicated number if you can, only message people who expect it, and keep the volume low.</p>
+</details>
+</div>
+{{end}}
+{{end}}

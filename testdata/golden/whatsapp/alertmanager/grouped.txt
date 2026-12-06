@@ -1,0 +1,23 @@
+🔥 *[FIRING:2, RESOLVED:1] DiskSpaceLow*
+
+🔥 *DiskSpaceLow* [critical]
+Less than 10% disk space left
+Filesystem on db-01:9100 has less than 10% free space.
+Instance: db-01:9100
+Started: 2026-12-04 09:00 UTC
+http://prometheus.example.com:9090/graph?g0.expr=node_filesystem_avail_bytes%20%2F%20node_filesystem_size_bytes%20%3C%200.1&g0.tab=1
+
+🔥 *DiskSpaceLow* [critical]
+Less than 10% disk space left
+Filesystem on db-02:9100 has less than 10% free space.
+Instance: db-02:9100
+Started: 2026-12-04 09:02 UTC
+http://prometheus.example.com:9090/graph?g0.expr=node_filesystem_avail_bytes%20%2F%20node_filesystem_size_bytes%20%3C%200.1&g0.tab=1
+
+✅ *DiskSpaceLow* [critical]
+Less than 10% disk space left
+Filesystem on db-03:9100 has less than 10% free space.
+Instance: db-03:9100
+Started: 2026-12-04 09:00 UTC
+Ended: 2026-12-04 09:07 UTC (7m 0s)
+http://prometheus.example.com:9090/graph?g0.expr=node_filesystem_avail_bytes%20%2F%20node_filesystem_size_bytes%20%3C%200.1&g0.tab=1

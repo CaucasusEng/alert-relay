@@ -1,0 +1,13 @@
+🔥 <b>[Alerting] High CPU on web-01</b>
+1 firing, 0 resolved
+
+🔥 <b>High CPU on web-01</b> (critical)
+summary: CPU usage on web-01 is above 90%.
+alertname = <code>High CPU on web-01</code>
+grafana_dashboard_id = <code>12</code>
+grafana_panel_id = <code>2</code>
+grafana_rule_id = <code>7</code>
+severity = <code>critical</code>
+team = <code>ops</code>
+Values: <code>cpu_usage_percent=94.2</code>
+<a href="https://grafana.example.com/d/dd4Zk8Qnz/web-overview?tab=alert&amp;viewPanel=2&amp;orgId=1">Rule</a>

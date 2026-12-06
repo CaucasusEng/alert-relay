@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "warnings": [
+    {
+      "code": "no_more_ref",
+      "message": "template never prints .More; a footer is appended when alerts are hidden",
+      "line": 0
+    },
+    {
+      "code": "unused_compact",
+      "message": "template does not use .Compact; the compact fitting pass is skipped",
+      "line": 0
+    },
+    {
+      "code": "keys_unchecked",
+      "message": "We have not received alerts on this endpoint yet, so label names cannot be checked.",
+      "line": 0
+    }
+  ]
+}
+

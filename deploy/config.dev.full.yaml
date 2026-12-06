@@ -1,0 +1,95 @@
+# deploy/config.dev.full.yaml - LOCAL DEVELOPMENT ONLY. DO NOT USE IN PRODUCTION.
+#
+# The "full" development mode: the same as deploy/config.dev.yaml, but with
+# PostgreSQL as the database and Redis as the queue transport, both throwaway
+# containers from deploy/docker-compose.dev.yml (127.0.0.1 only):
+#
+#   make dev-full        # starts the containers, then the service with live reload
+#   make dev-demo-full   # fills the PostgreSQL dev database with demo data
+#   make dev-infra-down  # stop the containers (data is kept); make dev-infra-reset deletes it
+#
+# `make dev-full` copies this file to ./config.dev.full.yaml on first run (git-ignored,
+# edit it freely, never overwritten; the make target tells you when it differs from this
+# file). It listens on the same 127.0.0.1:8080 as `make dev`: run one mode at a time.
+# The feature switches are listed in deploy/config.dev.yaml and work the same here.
+#
+# Everything secret in this file is a throwaway value that is public because it
+# lives in the repository. Never reuse any of it anywhere real.
+#   admin login:   admin / dev-password   (bcrypt hash below)
+#   crypto key k1: base64 of the ASCII string "alert-relay-dev-only-key-000000!" (32 bytes)
+# For real deployments generate your own: `alert-relay hash-password`,
+# `alert-relay gen-key`, and supply them through the environment (see
+# deploy/config.example.yaml).
+#
+# Feature switches (flip them in your ./config.dev.yaml, then restart):
+#   admin.enabled              true   the web admin and the admin API; false = ingest only
+#   admin.cookie_secure        false  plain-HTTP session cookie (refused with an https public_url)
+#   telegram.enabled           true   the Telegram provider
+#   whatsapp.enabled           true   the WhatsApp provider (UNOFFICIAL client, see README section 10);
+#                                     it stays idle until you press Pair in the web admin
+#   whatsapp.pairing.terminal  false  true prints a pairing QR code in this terminal on EVERY start
+#                                     (and every live-reload rebuild) while no phone is linked: noisy,
+#                                     so it stays off here and you pair from the web admin instead
+#   metrics.enabled            true   Prometheus metrics; on the main listener they need metrics.token
+#   metrics.listen             unset  set host:port (e.g. 127.0.0.1:9101) to serve metrics separately
+#   ingest.store_payloads      true   keep every raw request body (see them in Deliveries > Requests)
+#   render.emoji               true   emoji in the built-in message templates
+#   log.level                  debug  debug | info | warn | error
+#   log.format                 text   text | json (json is what production uses)
+#   database.migrate           true   apply schema migrations at start
+#   queue.driver               redis  local = the in-process queue (no Redis needed)
+#   database.driver            postgres  sqlite = a file, no Postgres needed (then set database.path)
+
+server:
+  listen: "127.0.0.1:8080"
+  public_url: "http://localhost:8080"
+  shutdown_timeout: 10s
+
+database:
+  driver: postgres                          # the container of deploy/docker-compose.dev.yml
+  # DEV ONLY: the throwaway password of that container, public like every secret in this file.
+  # Real deployments pass the DSN through ALERT_RELAY_DATABASE__DSN instead.
+  dsn: "postgres://relay:dev-only-pg-password@127.0.0.1:55432/relay?sslmode=disable"
+  migrate: true
+
+queue:
+  driver: redis                             # the dispatch transport; the database stays the source of truth
+  redis:
+    addr: "127.0.0.1:56379"
+    password: "dev-only-redis-password"     # DEV ONLY, public
+
+log:
+  format: text
+  level: debug
+  output: stdout
+  add_source: false                         # true adds file:line to every log line
+
+ingest:
+  store_payloads: true                      # raw request bodies are kept (retention.payloads, 72h by default, clears them)
+
+render:
+  emoji: true
+
+metrics:
+  enabled: true                             # /metrics on the main listener requires a token
+  path: /metrics
+  token: "dev-only-metrics-token"           # DEV ONLY: curl -H "Authorization: Bearer dev-only-metrics-token" localhost:8080/metrics
+
+admin:
+  enabled: true
+  username: admin
+  password_hash: "$2a$10$qERKHVTgYoUAV9007ybrfuBT02TaupTTE.cxdeo28/diWRBlcVs4q"   # DEV ONLY: password "dev-password"
+  cookie_secure: false                      # plain HTTP on localhost
+
+crypto:
+  active_key_id: k1
+  keys:
+    k1: "YWxlcnQtcmVsYXktZGV2LW9ubHkta2V5LTAwMDAwMCE="   # DEV ONLY: public throwaway key
+
+telegram:
+  enabled: true
+
+whatsapp:
+  enabled: true                             # nothing connects and no QR is printed until you press Pair in the UI
+  pairing:
+    terminal: false                         # no terminal QR; pair from the web UI

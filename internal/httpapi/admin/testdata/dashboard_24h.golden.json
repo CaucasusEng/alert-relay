@@ -1,0 +1,26 @@
+{
+  "window": "24h",
+  "since": "2026-12-03T09:00:00Z",
+  "generated_at": "2026-12-04T09:00:00Z",
+  "messages": {
+    "total": 0,
+    "delivered": 0,
+    "waiting": 0,
+    "failed": 0,
+    "skipped": 0
+  },
+  "requests": {
+    "total": 2,
+    "accepted": 2,
+    "ignored": 0,
+    "rejected": 0
+  },
+  "endpoints": {
+    "total": 1,
+    "enabled": 1
+  },
+  "alerts": {
+    "received": 2
+  }
+}
+

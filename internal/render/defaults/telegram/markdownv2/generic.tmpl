@@ -1,0 +1,25 @@
+{{- /* telegram markdownv2 / generic */ -}}
+{{ statusEmoji .Status }} {{ bold .Title }}
+{{- range .Alerts }}
+
+{{ statusEmoji .Status }} {{ bold .Name }}{{ with .Labels.severity }} {{ "(" }}{{ . }}{{ ")" }}{{ end }}
+{{- if not $.Compact }}
+{{- with .Annotations.summary }}
+{{ . | oneline | truncate 300 }}{{ end }}
+{{- with .Annotations.description }}
+{{ . | oneline | truncate 500 }}{{ end }}
+{{- end }}
+{{- with .Labels.instance }}
+Instance: {{ code . }}{{ end }}
+{{- with .Labels.job }}
+Job: {{ . }}{{ end }}
+Started: {{ date "2006-01-02 15:04:05 MST" .StartsAtUnix }}
+{{- if .Ended }}
+Ended: {{ date "2006-01-02 15:04:05 MST" .EndsAtUnix }} {{ "(" }}{{ duration .DurationSeconds }}{{ ")" }}{{ end }}
+{{- if not $.Compact }}{{ with .GeneratorURL }}
+{{ link . "Source" }}{{ end }}{{ end }}
+{{- end }}
+{{- if .More }}
+
+{{ italic (printf "… and %d more %s" .More (plural .More "alert" "alerts")) }}
+{{- end }}

@@ -1,0 +1,27 @@
+{{- /* starter: detailed, telegram / alertmanager */ -}}
+{{ statusEmoji .Status }} {{ bold .Title }}
+{{ .Counts.Firing }} firing, {{ .Counts.Resolved }} resolved
+{{- with .Tags }}
+Tags:{{ range sorted . }} {{ .Key }}={{ .Value }}{{ end }}
+{{- end }}
+{{- range .Alerts }}
+
+{{ statusEmoji .Status }} {{ bold .Name }}{{ with .Labels.severity }} ({{ . }}){{ end }}
+{{- if not $.Compact }}
+{{- range sorted .Annotations }}
+{{ .Key }}: {{ .Value | oneline | truncate 400 }}
+{{- end }}
+{{- range sorted .Labels }}
+{{ .Key }} = {{ code .Value }}
+{{- end }}
+{{- end }}
+Started: {{ date "2006-01-02 15:04:05 MST" .StartsAtUnix }}
+{{- if .Ended }}
+Ended: {{ date "2006-01-02 15:04:05 MST" .EndsAtUnix }} ({{ duration .DurationSeconds }}){{ end }}
+{{- if not $.Compact }}{{ with .GeneratorURL }}
+{{ link . "Source" }}{{ end }}{{ end }}
+{{- end }}
+{{- if .More }}
+
+{{ italic (printf "… and %d more %s" .More (plural .More "alert" "alerts")) }}
+{{- end }}

@@ -1,0 +1,6 @@
+🔥 <b>[Alerting] High CPU on web-01</b>
+
+🔥 <b>High CPU on web-01</b> (critical)
+CPU usage on web-01 is above 90%.
+<code>cpu_usage_percent=94.2</code>
+<a href="https://grafana.example.com/d/dd4Zk8Qnz/web-overview?tab=alert&amp;viewPanel=2&amp;orgId=1">Rule</a>

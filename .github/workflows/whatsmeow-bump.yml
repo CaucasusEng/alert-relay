@@ -1,0 +1,98 @@
+# Weekly bump of the unofficial WhatsApp library, split in two jobs so that code from
+# a new upstream release never runs with a write token:
+#   1. `bump` has read-only permissions and no persisted credentials. It runs go get,
+#      build and test (that is third-party code) and uploads only the go.mod/go.sum diff.
+#   2. `pull-request` has the write permissions and runs no third-party code: it checks
+#      that the diff touches nothing but go.mod and go.sum, applies it and opens the PR
+#      with the preinstalled gh CLI.
+# Repository settings needed: Actions > General > "Allow GitHub Actions to create and
+# approve pull requests". A PR opened with the default GITHUB_TOKEN does not trigger
+# ci.yml; close and reopen it to get CI on the PR.
+# Every action is pinned to a full commit SHA (version in the comment).
+name: whatsmeow-bump
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"   # Mondays 05:17 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version-file: go.mod
+      - name: Update go.mau.fi/whatsmeow
+        run: |
+          go get go.mau.fi/whatsmeow@latest
+          go mod tidy
+      - name: Build and test
+        run: |
+          go build ./...
+          go test ./...
+      - name: Collect the go.mod and go.sum diff
+        id: diff
+        run: |
+          git diff --binary -- go.mod go.sum > whatsmeow-bump.patch
+          if [ -s whatsmeow-bump.patch ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Upload the diff
+        if: steps.diff.outputs.changed == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: whatsmeow-bump-patch
+          path: whatsmeow-bump.patch
+          if-no-files-found: error
+
+  pull-request:
+    needs: bump
+    if: needs.bump.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Download the diff
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: whatsmeow-bump-patch
+      - name: Check that the diff only touches go.mod and go.sum
+        run: |
+          git apply --numstat whatsmeow-bump.patch | cut -f3 | sort > touched.txt
+          printf 'go.mod\ngo.sum\n' | sort > allowed.txt
+          if [ -n "$(comm -23 touched.txt allowed.txt)" ]; then
+            echo "the patch touches files other than go.mod and go.sum:" >&2
+            cat touched.txt >&2
+            exit 1
+          fi
+      - name: Open the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch=deps/whatsmeow-bump
+          git apply --index whatsmeow-bump.patch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "deps: bump go.mau.fi/whatsmeow"
+          git push --force origin "HEAD:refs/heads/${branch}"
+          if [ -z "$(gh pr list --head "${branch}" --state open --json number --jq '.[0].number')" ]; then
+            gh pr create --head "${branch}" --base "${GITHUB_REF_NAME}" \
+              --title "deps: bump go.mau.fi/whatsmeow" \
+              --body "Automated weekly bump of go.mau.fi/whatsmeow. Build and tests passed in the read-only job of this workflow run. Review the upstream changes for protocol or API breakage before merging."
+          fi

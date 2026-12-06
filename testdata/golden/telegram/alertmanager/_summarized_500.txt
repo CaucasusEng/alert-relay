@@ -1,0 +1,115 @@
+🔥 <b>[FIRING:500] HighLatency</b>
+
+🔥 <b>HighLatency</b> (critical)
+p95 latency above 500ms
+The 95th percentile latency is above the threshold. The 95th percentile latency is above the threshold. The 95th percentile latency is above the threshold.
+Instance: <code>api-000:8080</code>
+Job: api
+Started: 2026-12-04 09:00:00 UTC
+<a href="http://prometheus.example.com:9090/graph?g0.expr=up&amp;g0.tab=1">Source</a>
+
+🔥 <b>HighLatency</b> (critical)
+p95 latency above 500ms
+The 95th percentile latency is above the threshold. The 95th percentile latency is above the threshold. The 95th percentile latency is above the threshold.
+Instance: <code>api-003:8080</code>
+Job: api
+Started: 2026-12-04 09:00:00 UTC
+<a href="http://prometheus.example.com:9090/graph?g0.expr=up&amp;g0.tab=1">Source</a>
+
+🔥 <b>HighLatency</b> (critical)
+p95 latency above 500ms
+The 95th percentile latency is above the threshold. The 95th percentile latency is above the threshold. The 95th percentile latency is above the threshold.
+Instance: <code>api-006:8080</code>
+Job: api
+Started: 2026-12-04 09:00:00 UTC
+<a href="http://prometheus.example.com:9090/graph?g0.expr=up&amp;g0.tab=1">Source</a>
+
+🔥 <b>HighLatency</b> (critical)
+p95 latency above 500ms
+The 95th percentile latency is above the threshold. The 95th percentile latency is above the threshold. The 95th percentile latency is above the threshold.
+Instance: <code>api-009:8080</code>
+Job: api
+Started: 2026-12-04 09:00:00 UTC
+<a href="http://prometheus.example.com:9090/graph?g0.expr=up&amp;g0.tab=1">Source</a>
+
+🔥 <b>HighLatency</b> (critical)
+p95 latency above 500ms
+The 95th percentile latency is above the threshold. The 95th percentile latency is above the threshold. The 95th percentile latency is above the threshold.
+Instance: <code>api-012:8080</code>
+Job: api
+Started: 2026-12-04 09:00:00 UTC
+<a href="http://prometheus.example.com:9090/graph?g0.expr=up&amp;g0.tab=1">Source</a>
+
+🔥 <b>HighLatency</b> (critical)
+p95 latency above 500ms
+The 95th percentile latency is above the threshold. The 95th percentile latency is above the threshold. The 95th percentile latency is above the threshold.
+Instance: <code>api-015:8080</code>
+Job: api
+Started: 2026-12-04 09:00:00 UTC
+<a href="http://prometheus.example.com:9090/graph?g0.expr=up&amp;g0.tab=1">Source</a>
+
+🔥 <b>HighLatency</b> (critical)
+p95 latency above 500ms
+The 95th percentile latency is above the threshold. The 95th percentile latency is above the threshold. The 95th percentile latency is above the threshold.
+Instance: <code>api-018:8080</code>
+Job: api
+Started: 2026-12-04 09:00:00 UTC
+<a href="http://prometheus.example.com:9090/graph?g0.expr=up&amp;g0.tab=1">Source</a>
+
+🔥 <b>HighLatency</b> (critical)
+p95 latency above 500ms
+The 95th percentile latency is above the threshold. The 95th percentile latency is above the threshold. The 95th percentile latency is above the threshold.
+Instance: <code>api-021:8080</code>
+Job: api
+Started: 2026-12-04 09:00:00 UTC
+<a href="http://prometheus.example.com:9090/graph?g0.expr=up&amp;g0.tab=1">Source</a>
+
+🔥 <b>HighLatency</b> (critical)
+p95 latency above 500ms
+The 95th percentile latency is above the threshold. The 95th percentile latency is above the threshold. The 95th percentile latency is above the threshold.
+Instance: <code>api-024:8080</code>
+Job: api
+Started: 2026-12-04 09:00:00 UTC
+<a href="http://prometheus.example.com:9090/graph?g0.expr=up&amp;g0.tab=1">Source</a>
+
+🔥 <b>HighLatency</b> (critical)
+p95 latency above 500ms
+The 95th percentile latency is above the threshold. The 95th percentile latency is above the threshold. The 95th percentile latency is above the threshold.
+Instance: <code>api-027:8080</code>
+Job: api
+Started: 2026-12-04 09:00:00 UTC
+<a href="http://prometheus.example.com:9090/graph?g0.expr=up&amp;g0.tab=1">Source</a>
+
+🔥 <b>HighLatency</b> (critical)
+p95 latency above 500ms
+The 95th percentile latency is above the threshold. The 95th percentile latency is above the threshold. The 95th percentile latency is above the threshold.
+Instance: <code>api-030:8080</code>
+Job: api
+Started: 2026-12-04 09:00:00 UTC
+<a href="http://prometheus.example.com:9090/graph?g0.expr=up&amp;g0.tab=1">Source</a>
+
+🔥 <b>HighLatency</b> (critical)
+p95 latency above 500ms
+The 95th percentile latency is above the threshold. The 95th percentile latency is above the threshold. The 95th percentile latency is above the threshold.
+Instance: <code>api-033:8080</code>
+Job: api
+Started: 2026-12-04 09:00:00 UTC
+<a href="http://prometheus.example.com:9090/graph?g0.expr=up&amp;g0.tab=1">Source</a>
+
+🔥 <b>HighLatency</b> (critical)
+p95 latency above 500ms
+The 95th percentile latency is above the threshold. The 95th percentile latency is above the threshold. The 95th percentile latency is above the threshold.
+Instance: <code>api-036:8080</code>
+Job: api
+Started: 2026-12-04 09:00:00 UTC
+<a href="http://prometheus.example.com:9090/graph?g0.expr=up&amp;g0.tab=1">Source</a>
+
+🔥 <b>HighLatency</b> (critical)
+p95 latency above 500ms
+The 95th percentile latency is above the threshold. The 95th percentile latency is above the threshold. The 95th percentile latency is above the threshold.
+Instance: <code>api-039:8080</code>
+Job: api
+Started: 2026-12-04 09:00:00 UTC
+<a href="http://prometheus.example.com:9090/graph?g0.expr=up&amp;g0.tab=1">Source</a>
+
+<i>… and 486 more alerts</i>

@@ -1,0 +1,24 @@
+🔥 *[FIRING:2] HighLatency*
+2 firing, 0 resolved
+
+🔥 *HighLatency* [warning]
+description: p95 latency on api-01:8080 is above 500ms.
+summary: p95 latency above 500ms
+alertname = HighLatency
+instance = api-01:8080
+job = api
+severity = warning
+Started: 2026-12-04 09:00:00 UTC
+http://prometheus.example.com:9090/graph?g0.expr=histogram_quantile(0.95%2C%20sum%20by%20(le%2C%20instance)%20(rate(http_request_duration_seconds_bucket%5B5m%5D)))%20%3E%200.5&g0.tab=1
+
+🔥 *HighLatency* [warning]
+description: p95 latency on api-02:8080 is above 500ms.
+summary: p95 latency above 500ms
+alertname = HighLatency
+instance = api-02:8080
+job = api
+severity = warning
+Started: 2026-12-04 09:00:00 UTC
+http://prometheus.example.com:9090/graph?g0.expr=histogram_quantile(0.95%2C%20sum%20by%20(le%2C%20instance)%20(rate(http_request_duration_seconds_bucket%5B5m%5D)))%20%3E%200.5&g0.tab=1
+
+… and 3 more alerts

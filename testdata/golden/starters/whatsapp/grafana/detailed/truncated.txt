@@ -1,0 +1,28 @@
+🔥 *[FIRING:2] HighLatency (Applications warning)*
+2 firing, 0 resolved
+
+🔥 *HighLatency* [warning]
+description: The p95 request latency has been above 500ms for 10 minutes.
+summary: p95 latency above 500ms
+alertname = HighLatency
+grafana_folder = Applications
+instance = api-01
+severity = warning
+Values: [ var='B' labels={instance=api-01} value=0.71 ], [ var='C' labels={instance=api-01} value=1 ]
+Started: 2026-12-04 09:00:00 UTC
+Silence: https://grafana.example.com/alerting/silence/new?alertmanager=grafana&matcher=__alert_rule_uid__%3Dae9h4ps7k2e8nd&matcher=instance%3Dapi-01&matcher=severity%3Dwarning&orgId=1
+Rule: https://grafana.example.com/alerting/grafana/ae9h4ps7k2e8nd/view?orgId=1
+
+🔥 *HighLatency* [warning]
+description: The p95 request latency has been above 500ms for 10 minutes.
+summary: p95 latency above 500ms
+alertname = HighLatency
+grafana_folder = Applications
+instance = api-02
+severity = warning
+Values: [ var='B' labels={instance=api-02} value=0.66 ], [ var='C' labels={instance=api-02} value=1 ]
+Started: 2026-12-04 09:00:00 UTC
+Silence: https://grafana.example.com/alerting/silence/new?alertmanager=grafana&matcher=__alert_rule_uid__%3Dae9h4ps7k2e8nd&matcher=instance%3Dapi-02&matcher=severity%3Dwarning&orgId=1
+Rule: https://grafana.example.com/alerting/grafana/ae9h4ps7k2e8nd/view?orgId=1
+
+… and 3 more alerts

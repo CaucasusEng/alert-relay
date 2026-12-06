@@ -1,0 +1,22 @@
+🔥 *[FIRING:2] ServiceDown*
+2 firing, 0 resolved
+
+🔥 *ServiceDown* [critical]
+description: Instance app-01:8080 of job app has been down for more than 2 minutes.
+summary: Service instance is down
+alertname = ServiceDown
+instance = app-01:8080
+job = app
+severity = critical
+Started: 2026-12-04 09:00:00 UTC
+http://prometheus.example.com:9090/graph?g0.expr=up%7Bjob%3D%22app%22%7D%20%3D%3D%200&g0.tab=1
+
+🔥 *ServiceDown* [critical]
+description: Instance app-02:8080 of job app has been down for more than 2 minutes.
+summary: Service instance is down
+alertname = ServiceDown
+instance = app-02:8080
+job = app
+severity = critical
+Started: 2026-12-04 09:01:00 UTC
+http://prometheus.example.com:9090/graph?g0.expr=up%7Bjob%3D%22app%22%7D%20%3D%3D%200&g0.tab=1

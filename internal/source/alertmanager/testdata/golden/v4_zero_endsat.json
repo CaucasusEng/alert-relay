@@ -1,0 +1,80 @@
+{
+  "Source": "alertmanager",
+  "Format": "alertmanager-v4",
+  "Receiver": "team-ops-webhook",
+  "Status": "firing",
+  "GroupKey": "{}/{severity=\"critical\"}:{alertname=\"ServiceDown\"}",
+  "GroupLabels": {
+    "alertname": "ServiceDown"
+  },
+  "CommonLabels": {
+    "alertname": "ServiceDown",
+    "job": "app",
+    "severity": "critical"
+  },
+  "CommonAnnotations": {
+    "summary": "Service instance is down"
+  },
+  "ExternalURL": "http://alertmanager.example.com:9093",
+  "Version": "4",
+  "TruncatedAlerts": 0,
+  "Alerts": [
+    {
+      "Status": "firing",
+      "Labels": {
+        "alertname": "ServiceDown",
+        "instance": "app-01:8080",
+        "job": "app",
+        "severity": "critical"
+      },
+      "Annotations": {
+        "description": "Instance app-01:8080 of job app has been down for more than 2 minutes.",
+        "summary": "Service instance is down"
+      },
+      "StartsAt": "2026-12-04T09:00:00Z",
+      "EndsAt": "0001-01-01T00:00:00Z",
+      "GeneratorURL": "http://prometheus.example.com:9090/graph?g0.expr=up%7Bjob%3D%22app%22%7D%20%3D%3D%200\u0026g0.tab=1",
+      "Fingerprint": "c2e84b17a9d05f3e",
+      "SilenceURL": "",
+      "DashboardURL": "",
+      "PanelURL": "",
+      "ImageURL": "",
+      "ValueString": "",
+      "RuleUID": "",
+      "Values": null,
+      "OrgID": 0
+    },
+    {
+      "Status": "firing",
+      "Labels": {
+        "alertname": "ServiceDown",
+        "instance": "app-02:8080",
+        "job": "app",
+        "severity": "critical"
+      },
+      "Annotations": {
+        "description": "Instance app-02:8080 of job app has been down for more than 2 minutes.",
+        "summary": "Service instance is down"
+      },
+      "StartsAt": "2026-12-04T09:01:00Z",
+      "EndsAt": "0001-01-01T00:00:00Z",
+      "GeneratorURL": "http://prometheus.example.com:9090/graph?g0.expr=up%7Bjob%3D%22app%22%7D%20%3D%3D%200\u0026g0.tab=1",
+      "Fingerprint": "e91f6a30c4b27d85",
+      "SilenceURL": "",
+      "DashboardURL": "",
+      "PanelURL": "",
+      "ImageURL": "",
+      "ValueString": "",
+      "RuleUID": "",
+      "Values": null,
+      "OrgID": 0
+    }
+  ],
+  "NotificationReason": "",
+  "RouteLabels": null,
+  "OrgID": 0,
+  "Title": "",
+  "State": "",
+  "Message": "",
+  "ReceivedAt": "2026-12-04T09:30:00Z"
+}

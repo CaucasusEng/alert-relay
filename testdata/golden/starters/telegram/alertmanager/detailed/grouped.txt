@@ -1,0 +1,33 @@
+🔥 <b>[FIRING:2, RESOLVED:1] DiskSpaceLow</b>
+2 firing, 1 resolved
+
+🔥 <b>DiskSpaceLow</b> (critical)
+description: Filesystem on db-01:9100 has less than 10% free space.
+summary: Less than 10% disk space left
+alertname = <code>DiskSpaceLow</code>
+instance = <code>db-01:9100</code>
+job = <code>node</code>
+severity = <code>critical</code>
+Started: 2026-12-04 09:00:00 UTC
+<a href="http://prometheus.example.com:9090/graph?g0.expr=node_filesystem_avail_bytes%20%2F%20node_filesystem_size_bytes%20%3C%200.1&amp;g0.tab=1">Source</a>
+
+🔥 <b>DiskSpaceLow</b> (critical)
+description: Filesystem on db-02:9100 has less than 10% free space.
+summary: Less than 10% disk space left
+alertname = <code>DiskSpaceLow</code>
+instance = <code>db-02:9100</code>
+job = <code>node</code>
+severity = <code>critical</code>
+Started: 2026-12-04 09:02:00 UTC
+<a href="http://prometheus.example.com:9090/graph?g0.expr=node_filesystem_avail_bytes%20%2F%20node_filesystem_size_bytes%20%3C%200.1&amp;g0.tab=1">Source</a>
+
+✅ <b>DiskSpaceLow</b> (critical)
+description: Filesystem on db-03:9100 has less than 10% free space.
+summary: Less than 10% disk space left
+alertname = <code>DiskSpaceLow</code>
+instance = <code>db-03:9100</code>
+job = <code>node</code>
+severity = <code>critical</code>
+Started: 2026-12-04 09:00:00 UTC
+Ended: 2026-12-04 09:07:00 UTC (7m 0s)
+<a href="http://prometheus.example.com:9090/graph?g0.expr=node_filesystem_avail_bytes%20%2F%20node_filesystem_size_bytes%20%3C%200.1&amp;g0.tab=1">Source</a>

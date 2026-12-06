@@ -1,0 +1,12 @@
+🔥 *[FIRING:1] HighCPU*
+1 firing, 0 resolved
+
+🔥 *HighCPU* [critical]
+description: CPU usage on web-01:9100 has been above 90% for 5 minutes.
+summary: CPU usage above 90%
+alertname = HighCPU
+instance = web-01:9100
+job = node
+severity = critical
+Started: 2026-12-04 09:00:00 UTC
+http://prometheus.example.com:9090/graph?g0.expr=100%20-%20(avg%20by%20(instance)%20(rate(node_cpu_seconds_total%7Bmode%3D%22idle%22%7D%5B5m%5D))%20*%20100)%20%3E%2090&g0.tab=1

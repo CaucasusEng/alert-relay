@@ -1,0 +1,73 @@
+{
+  "url": "https://relay.example.com/webhook/telegram/<ID>",
+  "method": "POST",
+  "auth": {
+    "mode": "bearer"
+  },
+  "secret_placeholder": "<SECRET>",
+  "notes": [
+    "With Alertmanager a 4xx response (wrong secret) drops that notification; only 5xx is retried.",
+    "Set server.public_url so this URL is correct behind a proxy."
+  ],
+  "warnings": [],
+  "guides": [
+    {
+      "source": "alertmanager",
+      "title": "Alertmanager receiver",
+      "steps": [
+        "Add the receiver below to the receivers section of alertmanager.yml and route alerts to it (merge it into your existing route tree).",
+        "Replace <SECRET> with the endpoint secret.",
+        "Validate with amtool check-config alertmanager.yml, then reload Alertmanager (SIGHUP or POST /-/reload).",
+        "A 4xx answer from this relay (for example a wrong secret) makes Alertmanager drop that notification; only 5xx and network errors are retried.",
+        "Tags (optional): attach your own small labels to every alert this sender posts, for example env=prod or team=db. Either add them to the URL as args (see the first example below) or, if the sender can add headers, send one header per tag (second example). Tags then show up in message templates as {{ .Tags.env }} and in routing rules as tag.env. Do not put secrets in tags: they appear in logs and in the messages sent to your chat."
+      ],
+      "snippets": [
+        {
+          "title": "alertmanager.yml (receivers and route)",
+          "language": "yaml",
+          "content": "receivers:\n  - name: alert-relay\n    webhook_configs:\n      - url: 'https://relay.example.com/webhook/telegram/<ID>'\n        send_resolved: true\n        max_alerts: 0\n        http_config:\n          authorization:\n            type: Bearer\n            credentials: '<SECRET>'\nroute:\n  receiver: alert-relay\n  group_by: ['alertname']\n"
+        },
+        {
+          "title": "Tags as URL args",
+          "language": "text",
+          "content": "https://relay.example.com/webhook/telegram/<ID>?env=prod&team=db"
+        },
+        {
+          "title": "Tags as headers",
+          "language": "text",
+          "content": "X-Alert-Relay-Tag-Env: prod\nX-Alert-Relay-Tag-Team: db"
+        }
+      ]
+    },
+    {
+      "source": "grafana",
+      "title": "Grafana webhook contact point",
+      "steps": [
+        "In Grafana open Alerting > Contact points > Add contact point.",
+        "Integration: Webhook. URL: https://relay.example.com/webhook/telegram/<ID>",
+        "Optional Webhook settings > Authorization Header: Scheme Bearer, Credentials <SECRET>.",
+        "Click Test to send a test notification, then Save contact point.",
+        "Add the contact point to a notification policy (Alerting > Notification policies) so alerts reach it.",
+        "Tags (optional): attach your own small labels to every alert this sender posts, for example env=prod or team=db. Either add them to the URL as args (see the first example below) or, if the sender can add headers, send one header per tag (second example). Tags then show up in message templates as {{ .Tags.env }} and in routing rules as tag.env. Do not put secrets in tags: they appear in logs and in the messages sent to your chat."
+      ],
+      "snippets": [
+        {
+          "title": "Provisioning file (provisioning/alerting/alert-relay.yaml)",
+          "language": "yaml",
+          "content": "apiVersion: 1\ncontactPoints:\n  - orgId: 1\n    name: alert-relay\n    receivers:\n      - uid: alert-relay-webhook\n        type: webhook\n        settings:\n          url: 'https://relay.example.com/webhook/telegram/<ID>'\n          httpMethod: POST\n          authorization_scheme: Bearer\n          authorization_credentials: '<SECRET>'\n"
+        },
+        {
+          "title": "Tags as URL args",
+          "language": "text",
+          "content": "https://relay.example.com/webhook/telegram/<ID>?env=prod&team=db"
+        },
+        {
+          "title": "Tags as headers",
+          "language": "text",
+          "content": "X-Alert-Relay-Tag-Env: prod\nX-Alert-Relay-Tag-Team: db"
+        }
+      ]
+    }
+  ]
+}
+

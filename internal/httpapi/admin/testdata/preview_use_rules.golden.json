@@ -1,0 +1,38 @@
+{
+  "detected": {
+    "source": "alertmanager",
+    "outcome": "alertmanager",
+    "score": 100,
+    "format": "alertmanager-v4"
+  },
+  "template_origin": "rule",
+  "messages": [
+    {
+      "rule_name": "crit",
+      "action": "deliver",
+      "template_origin": "rule",
+      "dialect": "telegram_html",
+      "text": "RULE firing",
+      "visible_len": 11,
+      "max_len": 4096,
+      "shown": 1,
+      "hidden": 0,
+      "truncated": false,
+      "fallback": false,
+      "warnings": [
+        {
+          "code": "no_more_ref",
+          "message": "template never prints .More; a footer is appended when alerts are hidden",
+          "line": 0
+        },
+        {
+          "code": "unused_compact",
+          "message": "template does not use .Compact; the compact fitting pass is skipped",
+          "line": 0
+        }
+      ],
+      "duration_ms": 0
+    }
+  ]
+}
+

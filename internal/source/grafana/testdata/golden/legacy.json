@@ -1,0 +1,61 @@
+{
+  "Source": "grafana",
+  "Format": "grafana-legacy",
+  "Receiver": "",
+  "Status": "firing",
+  "GroupKey": "",
+  "GroupLabels": {
+    "alertname": "High CPU on web-01"
+  },
+  "CommonLabels": {
+    "alertname": "High CPU on web-01",
+    "grafana_dashboard_id": "12",
+    "grafana_panel_id": "2",
+    "grafana_rule_id": "7",
+    "severity": "critical",
+    "team": "ops"
+  },
+  "CommonAnnotations": {
+    "summary": "CPU usage on web-01 is above 90%."
+  },
+  "ExternalURL": "",
+  "Version": "",
+  "TruncatedAlerts": 0,
+  "Alerts": [
+    {
+      "Status": "firing",
+      "Labels": {
+        "alertname": "High CPU on web-01",
+        "grafana_dashboard_id": "12",
+        "grafana_panel_id": "2",
+        "grafana_rule_id": "7",
+        "severity": "critical",
+        "team": "ops"
+      },
+      "Annotations": {
+        "summary": "CPU usage on web-01 is above 90%."
+      },
+      "StartsAt": "0001-01-01T00:00:00Z",
+      "EndsAt": "0001-01-01T00:00:00Z",
+      "GeneratorURL": "https://grafana.example.com/d/dd4Zk8Qnz/web-overview?tab=alert\u0026viewPanel=2\u0026orgId=1",
+      "Fingerprint": "",
+      "SilenceURL": "",
+      "DashboardURL": "",
+      "PanelURL": "",
+      "ImageURL": "https://grafana.example.com/public/img/attachments/ab12cd34ef56.png",
+      "ValueString": "cpu_usage_percent=94.2",
+      "RuleUID": "",
+      "Values": {
+        "cpu_usage_percent": 94.2
+      },
+      "OrgID": 1
+    }
+  ],
+  "NotificationReason": "",
+  "RouteLabels": null,
+  "OrgID": 1,
+  "Title": "[Alerting] High CPU on web-01",
+  "State": "alerting",
+  "Message": "CPU usage on web-01 is above 90%.",
+  "ReceivedAt": "2026-12-04T09:30:00Z"
+}

@@ -1,0 +1,80 @@
+{
+  "Source": "alertmanager",
+  "Format": "alertmanager-v4",
+  "Receiver": "team-ops-webhook",
+  "Status": "firing",
+  "GroupKey": "{}:{alertname=\"HighLatency\"}",
+  "GroupLabels": {
+    "alertname": "HighLatency"
+  },
+  "CommonLabels": {
+    "alertname": "HighLatency",
+    "job": "api",
+    "severity": "warning"
+  },
+  "CommonAnnotations": {
+    "summary": "p95 latency above 500ms"
+  },
+  "ExternalURL": "http://alertmanager.example.com:9093",
+  "Version": "4",
+  "TruncatedAlerts": 3,
+  "Alerts": [
+    {
+      "Status": "firing",
+      "Labels": {
+        "alertname": "HighLatency",
+        "instance": "api-01:8080",
+        "job": "api",
+        "severity": "warning"
+      },
+      "Annotations": {
+        "description": "p95 latency on api-01:8080 is above 500ms.",
+        "summary": "p95 latency above 500ms"
+      },
+      "StartsAt": "2026-12-04T09:00:00Z",
+      "EndsAt": "0001-01-01T00:00:00Z",
+      "GeneratorURL": "http://prometheus.example.com:9090/graph?g0.expr=histogram_quantile(0.95%2C%20sum%20by%20(le%2C%20instance)%20(rate(http_request_duration_seconds_bucket%5B5m%5D)))%20%3E%200.5\u0026g0.tab=1",
+      "Fingerprint": "0b1c2d3e4f506172",
+      "SilenceURL": "",
+      "DashboardURL": "",
+      "PanelURL": "",
+      "ImageURL": "",
+      "ValueString": "",
+      "RuleUID": "",
+      "Values": null,
+      "OrgID": 0
+    },
+    {
+      "Status": "firing",
+      "Labels": {
+        "alertname": "HighLatency",
+        "instance": "api-02:8080",
+        "job": "api",
+        "severity": "warning"
+      },
+      "Annotations": {
+        "description": "p95 latency on api-02:8080 is above 500ms.",
+        "summary": "p95 latency above 500ms"
+      },
+      "StartsAt": "2026-12-04T09:00:00Z",
+      "EndsAt": "0001-01-01T00:00:00Z",
+      "GeneratorURL": "http://prometheus.example.com:9090/graph?g0.expr=histogram_quantile(0.95%2C%20sum%20by%20(le%2C%20instance)%20(rate(http_request_duration_seconds_bucket%5B5m%5D)))%20%3E%200.5\u0026g0.tab=1",
+      "Fingerprint": "1c2d3e4f50617283",
+      "SilenceURL": "",
+      "DashboardURL": "",
+      "PanelURL": "",
+      "ImageURL": "",
+      "ValueString": "",
+      "RuleUID": "",
+      "Values": null,
+      "OrgID": 0
+    }
+  ],
+  "NotificationReason": "new alerts added",
+  "RouteLabels": {},
+  "OrgID": 0,
+  "Title": "",
+  "State": "",
+  "Message": "",
+  "ReceivedAt": "2026-12-04T09:30:00Z"
+}

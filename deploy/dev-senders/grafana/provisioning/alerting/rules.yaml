@@ -1,0 +1,85 @@
+# Three alert rules on a random-walk data source: every evaluation draws a new random
+# value, so each rule flips between firing and resolved on its own. DEV ONLY.
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: random-alerts
+    folder: Alert Relay dev
+    interval: 10s
+    rules:
+      - uid: dev-random-cpu
+        title: Random HighCPU
+        condition: C
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: warning
+          team: infra
+          env: staging
+          service: api
+        annotations:
+          summary: CPU is high on the api servers
+          description: The random CPU value crossed 60.
+          runbook_url: https://example.com/runbooks/high-cpu
+        data:
+          - refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: dev-testdata
+            model: {refId: A, scenarioId: random_walk, seriesCount: 1, min: 0, max: 100, spread: 60}
+          - refId: B
+            datasourceUid: __expr__
+            model: {refId: B, type: reduce, expression: A, reducer: last}
+          - refId: C
+            datasourceUid: __expr__
+            model: {refId: C, type: threshold, expression: B, conditions: [{evaluator: {type: gt, params: [60]}}]}
+      - uid: dev-random-disk
+        title: Random DiskSpaceLow
+        condition: C
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: critical
+          team: storage
+          env: production
+          service: db
+        annotations:
+          summary: Disk space is low on the database hosts
+          description: The random disk value crossed 75.
+        data:
+          - refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: dev-testdata
+            model: {refId: A, scenarioId: random_walk, seriesCount: 1, min: 0, max: 100, spread: 60}
+          - refId: B
+            datasourceUid: __expr__
+            model: {refId: B, type: reduce, expression: A, reducer: last}
+          - refId: C
+            datasourceUid: __expr__
+            model: {refId: C, type: threshold, expression: B, conditions: [{evaluator: {type: gt, params: [75]}}]}
+      - uid: dev-random-latency
+        title: Random SlowCheckout
+        condition: C
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: info
+          team: billing
+          env: production
+          service: checkout
+        annotations:
+          summary: Checkout latency is above the target
+          description: The random latency value crossed 50.
+        data:
+          - refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: dev-testdata
+            model: {refId: A, scenarioId: random_walk, seriesCount: 1, min: 0, max: 100, spread: 60}
+          - refId: B
+            datasourceUid: __expr__
+            model: {refId: B, type: reduce, expression: A, reducer: last}
+          - refId: C
+            datasourceUid: __expr__
+            model: {refId: C, type: threshold, expression: B, conditions: [{evaluator: {type: gt, params: [50]}}]}

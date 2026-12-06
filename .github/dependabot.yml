@@ -1,0 +1,27 @@
+# Dependabot keeps the pinned supply chain current: Go modules,
+# the SHA-pinned GitHub Actions and the digest-pinned Docker base images.
+# go.mau.fi/whatsmeow is bumped by .github/workflows/whatsmeow-bump.yml instead.
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: go.mau.fi/whatsmeow
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: docker
+    directory: /deploy
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: docker-compose
+    directory: /deploy
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5

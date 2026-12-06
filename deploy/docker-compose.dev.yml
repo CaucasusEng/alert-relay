@@ -1,0 +1,53 @@
+# deploy/docker-compose.dev.yml - LOCAL DEVELOPMENT ONLY. DO NOT USE IN PRODUCTION.
+#
+# Throwaway PostgreSQL and Redis for `make dev-full` (the service itself runs on
+# your machine, not in a container). Everything is bound to 127.0.0.1 and the
+# passwords are published, public, DEV-ONLY values: never reuse them anywhere real.
+#
+#   make dev-infra-up       # start both and wait until they are healthy
+#   make dev-infra-down     # stop them, keep the PostgreSQL data
+#   make dev-infra-reset    # stop them and DELETE the PostgreSQL data
+#
+# The project name is fixed (alert-relay-dev) so these containers and volumes never
+# mix with any other Compose project. Host ports: PostgreSQL 55432, Redis 56379.
+#   PostgreSQL: postgres://relay:dev-only-pg-password@127.0.0.1:55432/relay
+#   Redis:      127.0.0.1:56379, password dev-only-redis-password
+name: alert-relay-dev
+
+services:
+  postgres:
+    # Pinned by digest (multi-arch index, looked up 2026-12-04); Dependabot updates it.
+    image: postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: relay
+      POSTGRES_DB: relay
+      POSTGRES_PASSWORD: dev-only-pg-password # DEV ONLY, public
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U relay -d relay"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    # Pinned by digest (multi-arch index, looked up 2026-12-04); Dependabot updates it.
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    restart: unless-stopped
+    # No persistence: the queue state is rebuilt from the database.
+    command: ["redis-server", "--requirepass", "dev-only-redis-password", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "noeviction"]
+    environment:
+      REDISCLI_AUTH: dev-only-redis-password # DEV ONLY, public (used by the healthcheck)
+    ports:
+      - "127.0.0.1:56379:6379"
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata: {}

@@ -1,0 +1,168 @@
+# golangci-lint v2 configuration. Pinned tool version: 2.14.0.
+#
+# depguard encodes the import rules. Negated file globs ("!pattern")
+# are supported by depguard in golangci-lint 2.14 and are used to scope the rules
+# that apply to "everything under internal/ except ...". Each rule is covered by
+# a throwaway violation check when the config changes; if a
+# future version stops honouring a negated glob, re-encode that rule with
+# go-arch-lint (installed on the dev host) and document it in the Makefile.
+version: "2"
+
+run:
+  timeout: 5m
+  tests: true
+  modules-download-mode: readonly
+
+linters:
+  default: none
+  enable:
+    - errcheck
+    - govet
+    - staticcheck
+    - unused
+    - ineffassign
+    - gosec
+    - errorlint
+    - gocritic
+    - misspell
+    - noctx
+    - bodyclose
+    - sqlclosecheck
+    - rowserrcheck
+    - contextcheck
+    - forbidigo
+    - revive
+    - depguard
+  settings:
+    forbidigo:
+      forbid:
+        - pattern: ^fmt\.(Print|Println|Printf)$
+          msg: "use the slog logger; fmt.Print* is allowed only in cmd/ and tests"
+        - pattern: ^log\.[A-Z]
+          msg: "the standard log package is allowed only in cmd/"
+      analyze-types: true
+    revive:
+      # Explicit rule list: the stub-only contract functions have unused
+      # parameters, so unused-parameter is intentionally not enabled.
+      rules:
+        - name: exported
+          # provider.ProviderStatus is part of the public contract and is not renamed,
+          # so the stutter check is off.
+          arguments:
+            - disableStutteringCheck
+        - name: package-comments
+        - name: blank-imports
+        - name: context-as-argument
+        - name: context-keys-type
+        - name: dot-imports
+        - name: error-return
+        - name: error-strings
+        - name: error-naming
+        - name: errorf
+        - name: increment-decrement
+        - name: indent-error-flow
+        - name: receiver-naming
+        - name: superfluous-else
+        - name: time-naming
+        - name: unreachable-code
+        - name: var-declaration
+        - name: var-naming
+    gosec:
+      excludes:
+        - G104 # unhandled errors are reported by errcheck
+    depguard:
+      rules:
+        domain-stdlib-only:
+          list-mode: strict
+          files:
+            - "**/internal/domain/**"
+            - "!**/*_test.go"
+          allow:
+            - $gostd
+        sql-only-in-store:
+          files:
+            - "**/internal/**"
+            - "!**/internal/store/postgres/**"
+            - "!**/internal/store/sqlite/**"
+            - "!**/internal/app/**"
+            - "!**/*_test.go"
+          deny:
+            - pkg: github.com/jackc/pgx
+              desc: "SQL drivers live in store/postgres only"
+            - pkg: modernc.org/sqlite
+              desc: "SQL drivers live in store/sqlite only"
+            - pkg: github.com/pressly/goose
+              desc: "migrations live in the store packages"
+        providers-isolated:
+          files:
+            - "**/internal/provider/**"
+          deny:
+            - pkg: github.com/NoobforAl/alert-relay/internal/pipeline
+              desc: "providers never import pipeline"
+            - pkg: github.com/NoobforAl/alert-relay/internal/queue
+              desc: "providers never import queue"
+            - pkg: github.com/NoobforAl/alert-relay/internal/httpapi
+              desc: "providers never import httpapi"
+            - pkg: github.com/NoobforAl/alert-relay/internal/source
+              desc: "providers never import sources"
+        sources-isolated:
+          files:
+            - "**/internal/source/**"
+          deny:
+            - pkg: github.com/NoobforAl/alert-relay/internal/provider
+              desc: "sources never import providers"
+            - pkg: github.com/NoobforAl/alert-relay/internal/render
+              desc: "sources never import render"
+        render-isolated:
+          files:
+            - "**/internal/render/**"
+          deny:
+            - pkg: github.com/NoobforAl/alert-relay/internal/provider
+              desc: "render never imports provider (it receives an Escape func and a Dialect)"
+        no-app-import:
+          files:
+            - "**/internal/**"
+            - "!**/internal/app/**"
+          deny:
+            - pkg: github.com/NoobforAl/alert-relay/internal/app
+              desc: "no package imports app or cmd"
+
+  exclusions:
+    generated: lax
+    presets:
+      - comments
+      - std-error-handling
+      - common-false-positives
+    rules:
+      # fmt.Print* and the log package are allowed in the command package.
+      - path: ^cmd/
+        linters:
+          - forbidigo
+      # Tests may print, use weak randomness for fixtures and skip error checks on cleanup.
+      - path: _test\.go$
+        linters:
+          - forbidigo
+          - gosec
+          - errcheck
+          - noctx
+          - bodyclose
+      # Test-only helper packages.
+      - path: ^(internal/testutil|internal/store/storetest|internal/source/sourcetest|test)/
+        linters:
+          - forbidigo
+          - gosec
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    gofmt:
+      simplify: true
+    goimports:
+      local-prefixes:
+        - github.com/NoobforAl/alert-relay
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

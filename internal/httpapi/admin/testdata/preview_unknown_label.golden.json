@@ -1,0 +1,36 @@
+{
+  "detected": {
+    "source": "alertmanager",
+    "outcome": "alertmanager",
+    "score": 100,
+    "format": "alertmanager-v4"
+  },
+  "template_origin": "request",
+  "messages": [
+    {
+      "rule_name": "default",
+      "action": "deliver",
+      "template_origin": "request",
+      "dialect": "telegram_html",
+      "text": " 0 false",
+      "visible_len": 8,
+      "max_len": 4096,
+      "shown": 1,
+      "hidden": 0,
+      "truncated": false,
+      "fallback": false,
+      "warnings": [
+        {
+          "code": "unknown_label",
+          "message": "The label \"sevrity\" has not appeared in any alert received by this endpoint. Did you mean \"severity\"? If it is missing, nothing is shown.",
+          "line": 1,
+          "column": 31,
+          "key": "sevrity",
+          "suggest": "severity"
+        }
+      ],
+      "duration_ms": 0
+    }
+  ]
+}
+

@@ -1,0 +1,34 @@
+{{- /* telegram markdownv2 / grafana */ -}}
+{{ statusEmoji .Status }} {{ bold (oneline .Title) }}
+{{- range .Alerts }}
+
+{{ statusEmoji .Status }} {{ bold .Name }}{{ with .Labels.severity }} {{ "(" }}{{ . }}{{ ")" }}{{ end }}
+{{- with .Labels.grafana_folder }}
+Folder: {{ . }}{{ end }}
+{{- if not $.Compact }}
+{{- with .Annotations.summary }}
+{{ . | oneline | truncate 300 }}{{ end }}
+{{- with .Annotations.description }}
+{{ . | oneline | truncate 500 }}{{ end }}
+{{- with .ValueString }}
+{{ code (. | oneline | truncate 300) }}{{ end }}
+{{- end }}
+{{- if .StartsAtUnix }}
+Started: {{ date "2006-01-02 15:04:05 MST" .StartsAtUnix }}{{ end }}
+{{- if .Ended }}
+Ended: {{ date "2006-01-02 15:04:05 MST" .EndsAtUnix }} {{ "(" }}{{ duration .DurationSeconds }}{{ ")" }}{{ end }}
+{{- if not $.Compact }}
+{{- with .PanelURL }}
+{{ link . "Panel" }}{{ end }}
+{{- with .DashboardURL }}
+{{ link . "Dashboard" }}{{ end }}
+{{- with .SilenceURL }}
+{{ link . "Silence" }}{{ end }}
+{{- if not (or .PanelURL .DashboardURL) }}{{ with .GeneratorURL }}
+{{ link . "Rule" }}{{ end }}{{ end }}
+{{- end }}
+{{- end }}
+{{- if .More }}
+
+{{ italic (printf "… and %d more %s" .More (plural .More "alert" "alerts")) }}
+{{- end }}

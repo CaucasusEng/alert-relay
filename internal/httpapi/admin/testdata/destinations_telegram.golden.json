@@ -1,0 +1,32 @@
+{
+  "items": [
+    {
+      "value": "-4444444",
+      "kind": "group",
+      "name": "Dev group",
+      "detail": ""
+    },
+    {
+      "value": "-1001111111111",
+      "kind": "channel",
+      "name": "News",
+      "detail": "@newsfeed"
+    },
+    {
+      "value": "-1002222222222",
+      "kind": "supergroup",
+      "name": "Ops Room",
+      "detail": ""
+    },
+    {
+      "value": "123456789",
+      "kind": "private",
+      "name": "Anna Smith",
+      "detail": "@anna_s"
+    }
+  ],
+  "note": "Telegram only shows chats that have written to your bot. Send any message to your bot, or add it to your group, then press Refresh.",
+  "fetched_at": "2026-12-04T09:00:00Z",
+  "cached": false
+}
+

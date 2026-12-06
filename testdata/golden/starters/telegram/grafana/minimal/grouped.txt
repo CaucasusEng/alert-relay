@@ -1,0 +1,5 @@
+🔥 <b>[FIRING:2, RESOLVED:1] DiskSpaceLow (Infrastructure critical)</b>
+2 firing, 1 resolved
+🔥 DiskSpaceLow
+🔥 DiskSpaceLow
+✅ DiskSpaceLow

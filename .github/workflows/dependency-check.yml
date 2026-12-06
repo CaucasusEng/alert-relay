@@ -1,0 +1,73 @@
+# Monthly check for outdated dependencies and tools. It changes nothing: it opens
+# (or updates) one issue with a table of what has a newer version, and closes that
+# issue again when everything is current.
+#
+# What it covers beyond Dependabot: the tools pinned in the Makefile and in the asset
+# generator, the npm tools in tools/web, and a govulncheck run. Go modules and the
+# WhatsApp library are listed too; whatsmeow-bump.yml opens the pull request for that one.
+#
+# The token is handed only to the last step. Nothing is built, and npm install scripts
+# are switched off.
+name: dependency-check
+
+on:
+  schedule:
+    - cron: "23 6 1 * *" # the 1st of every month, 06:23 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: dependency-check
+  cancel-in-progress: false
+
+env:
+  GOFLAGS: -mod=readonly
+  REPORT_LABEL: dependencies
+  REPORT_TITLE: Monthly dependency report
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+      - name: Install the web tools without running install scripts
+        run: npm ci --ignore-scripts --prefix tools/web
+      - name: govulncheck
+        run: |
+          make tools
+          "$(go env GOPATH)/bin/govulncheck" ./... > "$RUNNER_TEMP/vuln.txt" 2>&1 || true
+      - name: Build the report
+        id: report
+        run: python3 -I .github/scripts/dependency_report.py "$RUNNER_TEMP/report.md" "$RUNNER_TEMP/vuln.txt" >> "$GITHUB_OUTPUT"
+      - name: Show the report in the job summary
+        run: cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Open, update or close the report issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          OUTDATED: ${{ steps.report.outputs.outdated }}
+        run: |
+          gh label create "$REPORT_LABEL" --color 0366d6 --description "Dependency updates" 2>/dev/null || true
+          existing="$(gh issue list --label "$REPORT_LABEL" --state open --search "$REPORT_TITLE in:title" --json number --jq '.[0].number // empty')"
+          if [ "$OUTDATED" = "true" ]; then
+            if [ -n "$existing" ]; then
+              gh issue edit "$existing" --body-file "$RUNNER_TEMP/report.md"
+            else
+              gh issue create --title "$REPORT_TITLE" --label "$REPORT_LABEL" --body-file "$RUNNER_TEMP/report.md"
+            fi
+          elif [ -n "$existing" ]; then
+            gh issue close "$existing" --comment "Everything is up to date now."
+          fi

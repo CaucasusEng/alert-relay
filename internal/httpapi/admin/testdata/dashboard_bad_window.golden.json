@@ -1,0 +1,11 @@
+{
+  "error": {
+    "code": "validation_failed",
+    "message": "one or more fields are invalid",
+    "fields": {
+      "window": "must be 24h, 7d or 30d"
+    },
+    "request_id": "<UUID>"
+  }
+}
+

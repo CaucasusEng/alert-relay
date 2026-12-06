@@ -1,0 +1,80 @@
+{
+  "receiver": "webhook-ops",
+  "status": "firing",
+  "alerts": [
+    {
+      "status": "firing",
+      "labels": {
+        "alertname": "HighLatency",
+        "grafana_folder": "Applications",
+        "instance": "api-01",
+        "severity": "warning"
+      },
+      "annotations": {
+        "description": "The p95 request latency has been above 500ms for 10 minutes.",
+        "summary": "p95 latency above 500ms"
+      },
+      "startsAt": "2026-12-04T09:00:00Z",
+      "endsAt": "0001-01-01T00:00:00Z",
+      "generatorURL": "https://grafana.example.com/alerting/grafana/ae9h4ps7k2e8nd/view?orgId=1",
+      "fingerprint": "1e9a4c7b30d85f26",
+      "silenceURL": "https://grafana.example.com/alerting/silence/new?alertmanager=grafana&matcher=__alert_rule_uid__%3Dae9h4ps7k2e8nd&matcher=instance%3Dapi-01&matcher=severity%3Dwarning&orgId=1",
+      "dashboardURL": "",
+      "panelURL": "",
+      "ruleUID": "ae9h4ps7k2e8nd",
+      "values": {
+        "B": 0.71,
+        "C": 1
+      },
+      "valueString": "[ var='B' labels={instance=api-01} value=0.71 ], [ var='C' labels={instance=api-01} value=1 ]",
+      "orgId": 1
+    },
+    {
+      "status": "firing",
+      "labels": {
+        "alertname": "HighLatency",
+        "grafana_folder": "Applications",
+        "instance": "api-02",
+        "severity": "warning"
+      },
+      "annotations": {
+        "description": "The p95 request latency has been above 500ms for 10 minutes.",
+        "summary": "p95 latency above 500ms"
+      },
+      "startsAt": "2026-12-04T09:00:00Z",
+      "endsAt": "0001-01-01T00:00:00Z",
+      "generatorURL": "https://grafana.example.com/alerting/grafana/ae9h4ps7k2e8nd/view?orgId=1",
+      "fingerprint": "2f0b5d8c41e96a37",
+      "silenceURL": "https://grafana.example.com/alerting/silence/new?alertmanager=grafana&matcher=__alert_rule_uid__%3Dae9h4ps7k2e8nd&matcher=instance%3Dapi-02&matcher=severity%3Dwarning&orgId=1",
+      "dashboardURL": "",
+      "panelURL": "",
+      "ruleUID": "ae9h4ps7k2e8nd",
+      "values": {
+        "B": 0.66,
+        "C": 1
+      },
+      "valueString": "[ var='B' labels={instance=api-02} value=0.66 ], [ var='C' labels={instance=api-02} value=1 ]",
+      "orgId": 1
+    }
+  ],
+  "groupLabels": {
+    "alertname": "HighLatency"
+  },
+  "commonLabels": {
+    "alertname": "HighLatency",
+    "grafana_folder": "Applications",
+    "severity": "warning"
+  },
+  "commonAnnotations": {
+    "description": "The p95 request latency has been above 500ms for 10 minutes.",
+    "summary": "p95 latency above 500ms"
+  },
+  "externalURL": "https://grafana.example.com",
+  "version": "1",
+  "groupKey": "{}:{alertname=\"HighLatency\"}",
+  "truncatedAlerts": 3,
+  "orgId": 1,
+  "title": "[FIRING:2] HighLatency (Applications warning)",
+  "state": "alerting",
+  "message": "**Firing**\n\nValue: B=0.71, C=1\nLabels:\n - alertname = HighLatency\n - grafana_folder = Applications\n - instance = api-01\n - severity = warning\nAnnotations:\n - description = The p95 request latency has been above 500ms for 10 minutes.\n - summary = p95 latency above 500ms\nSource: https://grafana.example.com/alerting/grafana/ae9h4ps7k2e8nd/view?orgId=1\nSilence: https://grafana.example.com/alerting/silence/new?alertmanager=grafana&matcher=__alert_rule_uid__%3Dae9h4ps7k2e8nd&matcher=instance%3Dapi-01&matcher=severity%3Dwarning&orgId=1\n\nValue: B=0.66, C=1\nLabels:\n - alertname = HighLatency\n - grafana_folder = Applications\n - instance = api-02\n - severity = warning\nAnnotations:\n - description = The p95 request latency has been above 500ms for 10 minutes.\n - summary = p95 latency above 500ms\nSource: https://grafana.example.com/alerting/grafana/ae9h4ps7k2e8nd/view?orgId=1\nSilence: https://grafana.example.com/alerting/silence/new?alertmanager=grafana&matcher=__alert_rule_uid__%3Dae9h4ps7k2e8nd&matcher=instance%3Dapi-02&matcher=severity%3Dwarning&orgId=1\n"
+}

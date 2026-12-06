@@ -1,0 +1,87 @@
+{
+  "Source": "grafana",
+  "Format": "grafana-unified",
+  "Receiver": "webhook-ops",
+  "Status": "firing",
+  "GroupKey": "{}:{alertname=\"HighLatency\"}",
+  "GroupLabels": {
+    "alertname": "HighLatency"
+  },
+  "CommonLabels": {
+    "alertname": "HighLatency",
+    "grafana_folder": "Applications",
+    "severity": "warning"
+  },
+  "CommonAnnotations": {
+    "description": "The p95 request latency has been above 500ms for 10 minutes.",
+    "summary": "p95 latency above 500ms"
+  },
+  "ExternalURL": "https://grafana.example.com",
+  "Version": "1",
+  "TruncatedAlerts": 3,
+  "Alerts": [
+    {
+      "Status": "firing",
+      "Labels": {
+        "alertname": "HighLatency",
+        "grafana_folder": "Applications",
+        "instance": "api-01",
+        "severity": "warning"
+      },
+      "Annotations": {
+        "description": "The p95 request latency has been above 500ms for 10 minutes.",
+        "summary": "p95 latency above 500ms"
+      },
+      "StartsAt": "2026-12-04T09:00:00Z",
+      "EndsAt": "0001-01-01T00:00:00Z",
+      "GeneratorURL": "https://grafana.example.com/alerting/grafana/ae9h4ps7k2e8nd/view?orgId=1",
+      "Fingerprint": "1e9a4c7b30d85f26",
+      "SilenceURL": "https://grafana.example.com/alerting/silence/new?alertmanager=grafana\u0026matcher=__alert_rule_uid__%3Dae9h4ps7k2e8nd\u0026matcher=instance%3Dapi-01\u0026matcher=severity%3Dwarning\u0026orgId=1",
+      "DashboardURL": "",
+      "PanelURL": "",
+      "ImageURL": "",
+      "ValueString": "[ var='B' labels={instance=api-01} value=0.71 ], [ var='C' labels={instance=api-01} value=1 ]",
+      "RuleUID": "ae9h4ps7k2e8nd",
+      "Values": {
+        "B": 0.71,
+        "C": 1
+      },
+      "OrgID": 1
+    },
+    {
+      "Status": "firing",
+      "Labels": {
+        "alertname": "HighLatency",
+        "grafana_folder": "Applications",
+        "instance": "api-02",
+        "severity": "warning"
+      },
+      "Annotations": {
+        "description": "The p95 request latency has been above 500ms for 10 minutes.",
+        "summary": "p95 latency above 500ms"
+      },
+      "StartsAt": "2026-12-04T09:00:00Z",
+      "EndsAt": "0001-01-01T00:00:00Z",
+      "GeneratorURL": "https://grafana.example.com/alerting/grafana/ae9h4ps7k2e8nd/view?orgId=1",
+      "Fingerprint": "2f0b5d8c41e96a37",
+      "SilenceURL": "https://grafana.example.com/alerting/silence/new?alertmanager=grafana\u0026matcher=__alert_rule_uid__%3Dae9h4ps7k2e8nd\u0026matcher=instance%3Dapi-02\u0026matcher=severity%3Dwarning\u0026orgId=1",
+      "DashboardURL": "",
+      "PanelURL": "",
+      "ImageURL": "",
+      "ValueString": "[ var='B' labels={instance=api-02} value=0.66 ], [ var='C' labels={instance=api-02} value=1 ]",
+      "RuleUID": "ae9h4ps7k2e8nd",
+      "Values": {
+        "B": 0.66,
+        "C": 1
+      },
+      "OrgID": 1
+    }
+  ],
+  "NotificationReason": "",
+  "RouteLabels": null,
+  "OrgID": 1,
+  "Title": "[FIRING:2] HighLatency (Applications warning)",
+  "State": "alerting",
+  "Message": "**Firing**\n\nValue: B=0.71, C=1\nLabels:\n - alertname = HighLatency\n - grafana_folder = Applications\n - instance = api-01\n - severity = warning\nAnnotations:\n - description = The p95 request latency has been above 500ms for 10 minutes.\n - summary = p95 latency above 500ms\nSource: https://grafana.example.com/alerting/grafana/ae9h4ps7k2e8nd/view?orgId=1\nSilence: https://grafana.example.com/alerting/silence/new?alertmanager=grafana\u0026matcher=__alert_rule_uid__%3Dae9h4ps7k2e8nd\u0026matcher=instance%3Dapi-01\u0026matcher=severity%3Dwarning\u0026orgId=1\n\nValue: B=0.66, C=1\nLabels:\n - alertname = HighLatency\n - grafana_folder = Applications\n - instance = api-02\n - severity = warning\nAnnotations:\n - description = The p95 request latency has been above 500ms for 10 minutes.\n - summary = p95 latency above 500ms\nSource: https://grafana.example.com/alerting/grafana/ae9h4ps7k2e8nd/view?orgId=1\nSilence: https://grafana.example.com/alerting/silence/new?alertmanager=grafana\u0026matcher=__alert_rule_uid__%3Dae9h4ps7k2e8nd\u0026matcher=instance%3Dapi-02\u0026matcher=severity%3Dwarning\u0026orgId=1\n",
+  "ReceivedAt": "2026-12-04T09:30:00Z"
+}

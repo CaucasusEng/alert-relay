@@ -1,0 +1,33 @@
+{
+  "detected": {
+    "source": "alertmanager",
+    "outcome": "alertmanager",
+    "score": 100,
+    "format": "alertmanager-v4"
+  },
+  "template_origin": "request",
+  "messages": [
+    {
+      "rule_name": "default",
+      "action": "deliver",
+      "template_origin": "request",
+      "dialect": "plain",
+      "text": "resolved: 1 alert(s) 0",
+      "visible_len": 22,
+      "max_len": 4096,
+      "shown": 1,
+      "hidden": 0,
+      "truncated": false,
+      "fallback": false,
+      "warnings": [
+        {
+          "code": "unused_compact",
+          "message": "template does not use .Compact; the compact fitting pass is skipped",
+          "line": 0
+        }
+      ],
+      "duration_ms": 0
+    }
+  ]
+}
+

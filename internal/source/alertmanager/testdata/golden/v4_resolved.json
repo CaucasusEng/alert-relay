@@ -1,0 +1,57 @@
+{
+  "Source": "alertmanager",
+  "Format": "alertmanager-v4",
+  "Receiver": "team-ops-webhook",
+  "Status": "resolved",
+  "GroupKey": "{}:{alertname=\"HighCPU\"}",
+  "GroupLabels": {
+    "alertname": "HighCPU"
+  },
+  "CommonLabels": {
+    "alertname": "HighCPU",
+    "instance": "web-01:9100",
+    "job": "node",
+    "severity": "critical"
+  },
+  "CommonAnnotations": {
+    "description": "CPU usage on web-01:9100 has been above 90% for 5 minutes.",
+    "summary": "CPU usage above 90%"
+  },
+  "ExternalURL": "http://alertmanager.example.com:9093",
+  "Version": "4",
+  "TruncatedAlerts": 0,
+  "Alerts": [
+    {
+      "Status": "resolved",
+      "Labels": {
+        "alertname": "HighCPU",
+        "instance": "web-01:9100",
+        "job": "node",
+        "severity": "critical"
+      },
+      "Annotations": {
+        "description": "CPU usage on web-01:9100 has been above 90% for 5 minutes.",
+        "summary": "CPU usage above 90%"
+      },
+      "StartsAt": "2026-12-04T09:00:00Z",
+      "EndsAt": "2026-12-04T09:12:00Z",
+      "GeneratorURL": "http://prometheus.example.com:9090/graph?g0.expr=100%20-%20(avg%20by%20(instance)%20(rate(node_cpu_seconds_total%7Bmode%3D%22idle%22%7D%5B5m%5D))%20*%20100)%20%3E%2090\u0026g0.tab=1",
+      "Fingerprint": "7a3c91d5e02b48f6",
+      "SilenceURL": "",
+      "DashboardURL": "",
+      "PanelURL": "",
+      "ImageURL": "",
+      "ValueString": "",
+      "RuleUID": "",
+      "Values": null,
+      "OrgID": 0
+    }
+  ],
+  "NotificationReason": "all alerts resolved",
+  "RouteLabels": {},
+  "OrgID": 0,
+  "Title": "",
+  "State": "",
+  "Message": "",
+  "ReceivedAt": "2026-12-04T09:30:00Z"
+}

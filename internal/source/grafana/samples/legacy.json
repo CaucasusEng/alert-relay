@@ -1,0 +1,25 @@
+{
+  "title": "[Alerting] High CPU on web-01",
+  "ruleId": 7,
+  "ruleName": "High CPU on web-01",
+  "state": "alerting",
+  "evalMatches": [
+    {
+      "value": 94.2,
+      "metric": "cpu_usage_percent",
+      "tags": {
+        "host": "web-01"
+      }
+    }
+  ],
+  "orgId": 1,
+  "dashboardId": 12,
+  "panelId": 2,
+  "tags": {
+    "severity": "critical",
+    "team": "ops"
+  },
+  "ruleUrl": "https://grafana.example.com/d/dd4Zk8Qnz/web-overview?tab=alert&viewPanel=2&orgId=1",
+  "imageUrl": "https://grafana.example.com/public/img/attachments/ab12cd34ef56.png",
+  "message": "CPU usage on web-01 is above 90%."
+}

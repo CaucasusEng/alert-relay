@@ -1,0 +1,19 @@
+🔥 <b>[FIRING:2] HighLatency</b>
+
+🔥 <b>HighLatency</b> (warning)
+p95 latency above 500ms
+p95 latency on api-01:8080 is above 500ms.
+Instance: <code>api-01:8080</code>
+Job: api
+Started: 2026-12-04 09:00:00 UTC
+<a href="http://prometheus.example.com:9090/graph?g0.expr=histogram_quantile(0.95%2C%20sum%20by%20(le%2C%20instance)%20(rate(http_request_duration_seconds_bucket%5B5m%5D)))%20%3E%200.5&amp;g0.tab=1">Source</a>
+
+🔥 <b>HighLatency</b> (warning)
+p95 latency above 500ms
+p95 latency on api-02:8080 is above 500ms.
+Instance: <code>api-02:8080</code>
+Job: api
+Started: 2026-12-04 09:00:00 UTC
+<a href="http://prometheus.example.com:9090/graph?g0.expr=histogram_quantile(0.95%2C%20sum%20by%20(le%2C%20instance)%20(rate(http_request_duration_seconds_bucket%5B5m%5D)))%20%3E%200.5&amp;g0.tab=1">Source</a>
+
+<i>… and 3 more alerts</i>

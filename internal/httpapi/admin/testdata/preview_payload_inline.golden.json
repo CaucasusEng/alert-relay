@@ -1,0 +1,27 @@
+{
+  "detected": {
+    "source": "alertmanager",
+    "outcome": "alertmanager",
+    "score": 50,
+    "format": "alertmanager-v4"
+  },
+  "template_origin": "provider_default",
+  "messages": [
+    {
+      "rule_name": "default",
+      "action": "deliver",
+      "template_origin": "provider_default",
+      "dialect": "telegram_html",
+      "text": "🔥 <b>[FIRING:1] X</b>\n\n🔥 <b>X</b>\nStarted: 2026-12-04 09:00:00 UTC",
+      "visible_len": 54,
+      "max_len": 4096,
+      "shown": 1,
+      "hidden": 0,
+      "truncated": false,
+      "fallback": false,
+      "warnings": [],
+      "duration_ms": 0
+    }
+  ]
+}
+

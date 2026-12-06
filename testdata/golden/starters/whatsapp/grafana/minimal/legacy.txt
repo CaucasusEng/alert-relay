@@ -1,0 +1,3 @@
+🔥 *[Alerting] High CPU on web-01*
+1 firing, 0 resolved
+🔥 High CPU on web-01

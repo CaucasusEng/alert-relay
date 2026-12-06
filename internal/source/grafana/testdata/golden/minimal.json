@@ -1,0 +1,49 @@
+{
+  "Source": "grafana",
+  "Format": "grafana-unified",
+  "Receiver": "webhook-ops",
+  "Status": "firing",
+  "GroupKey": "{alertname=\"TestAlert\", instance=\"example.local:9100\"}",
+  "GroupLabels": {},
+  "CommonLabels": {
+    "alertname": "TestAlert",
+    "instance": "example.local:9100"
+  },
+  "CommonAnnotations": {
+    "summary": "Notification test"
+  },
+  "ExternalURL": "https://grafana.example.com",
+  "Version": "1",
+  "TruncatedAlerts": 0,
+  "Alerts": [
+    {
+      "Status": "firing",
+      "Labels": {
+        "alertname": "TestAlert",
+        "instance": "example.local:9100"
+      },
+      "Annotations": {
+        "summary": "Notification test"
+      },
+      "StartsAt": "2026-12-04T09:00:00Z",
+      "EndsAt": "0001-01-01T00:00:00Z",
+      "GeneratorURL": "",
+      "Fingerprint": "57c6d9296de2cad1",
+      "SilenceURL": "https://grafana.example.com/alerting/silence/new?alertmanager=grafana\u0026matcher=alertname%3DTestAlert\u0026matcher=instance%3Dexample.local%3A9100\u0026orgId=1",
+      "DashboardURL": "",
+      "PanelURL": "",
+      "ImageURL": "",
+      "ValueString": "",
+      "RuleUID": "",
+      "Values": null,
+      "OrgID": 0
+    }
+  ],
+  "NotificationReason": "",
+  "RouteLabels": null,
+  "OrgID": 1,
+  "Title": "[FIRING:1]  (TestAlert example.local:9100)",
+  "State": "alerting",
+  "Message": "**Firing**\n\nValue: [no value]\nLabels:\n - alertname = TestAlert\n - instance = example.local:9100\nAnnotations:\n - summary = Notification test\nSilence: https://grafana.example.com/alerting/silence/new?alertmanager=grafana\u0026matcher=alertname%3DTestAlert\u0026matcher=instance%3Dexample.local%3A9100\u0026orgId=1\n",
+  "ReceivedAt": "2026-12-04T09:30:00Z"
+}

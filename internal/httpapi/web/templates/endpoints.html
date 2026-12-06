@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="head-row">
+<h1>Endpoints</h1>
+<a class="btn primary" href="/endpoints/new" id="new-endpoint">New endpoint</a>
+</div>
+<p class="lede">An endpoint is a web address that Grafana or Alertmanager sends alerts to. Alert Relay turns each alert into a message and sends it to Telegram or WhatsApp.</p>
+<div id="root" aria-busy="true">{{template "loading"}}</div>
+{{end}}

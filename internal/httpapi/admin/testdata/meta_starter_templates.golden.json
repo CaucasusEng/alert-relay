@@ -1,0 +1,22 @@
+{
+  "alertmanager": [
+    {
+      "description": "Just the title and how many alerts are firing or resolved.",
+      "id": "minimal",
+      "name": "Minimal",
+      "template": "{{- /* starter: minimal */ -}}\n{{ statusEmoji .Status }} {{ bold (oneline .Title) }}\n{{ .Counts.Firing }} firing, {{ .Counts.Resolved }} resolved\n{{- if not .Compact }}\n{{- range .Alerts }}\n{{ statusEmoji .Status }} {{ .Name }}{{ end }}\n{{- end }}\n{{- if .More }}\n… and {{ .More }} more {{ plural .More \"alert\" \"alerts\" }}\n{{- end }}"
+    },
+    {
+      "description": "The built-in message: each alert with its summary, start time and a link.",
+      "id": "standard",
+      "name": "Standard",
+      "template": "{{- /* telegram / alertmanager */ -}}\n{{ statusEmoji .Status }} {{ bold .Title }}\n{{- range .Alerts }}\n\n{{ statusEmoji .Status }} {{ bold .Name }}{{ with .Labels.severity }} ({{ . }}){{ end }}\n{{- if not $.Compact }}\n{{- with .Annotations.summary }}\n{{ . | oneline | truncate 300 }}{{ end }}\n{{- with .Annotations.description }}\n{{ . | oneline | truncate 500 }}{{ end }}\n{{- end }}\n{{- with .Labels.instance }}\nInstance: {{ code . }}{{ end }}\n{{- with .Labels.job }}\nJob: {{ . }}{{ end }}\nStarted: {{ date \"2006-01-02 15:04:05 MST\" .StartsAtUnix }}\n{{- if .Ended }}\nEnded: {{ date \"2006-01-02 15:04:05 MST\" .EndsAtUnix }} ({{ duration .DurationSeconds }}){{ end }}\n{{- if not $.Compact }}{{ with .GeneratorURL }}\n{{ link . \"Source\" }}{{ end }}{{ end }}\n{{- end }}\n{{- if .More }}\n\n{{ italic (printf \"… and %d more %s\" .More (plural .More \"alert\" \"alerts\")) }}\n{{- end }}"
+    },
+    {
+      "description": "Everything: all labels, all notes, tags and links.",
+      "id": "detailed",
+      "name": "Detailed",
+      "template": "{{- /* starter: detailed, telegram / alertmanager */ -}}\n{{ statusEmoji .Status }} {{ bold .Title }}\n{{ .Counts.Firing }} firing, {{ .Counts.Resolved }} resolved\n{{- with .Tags }}\nTags:{{ range sorted . }} {{ .Key }}={{ .Value }}{{ end }}\n{{- end }}\n{{- range .Alerts }}\n\n{{ statusEmoji .Status }} {{ bold .Name }}{{ with .Labels.severity }} ({{ . }}){{ end }}\n{{- if not $.Compact }}\n{{- range sorted .Annotations }}\n{{ .Key }}: {{ .Value | oneline | truncate 400 }}\n{{- end }}\n{{- range sorted .Labels }}\n{{ .Key }} = {{ code .Value }}\n{{- end }}\n{{- end }}\nStarted: {{ date \"2006-01-02 15:04:05 MST\" .StartsAtUnix }}\n{{- if .Ended }}\nEnded: {{ date \"2006-01-02 15:04:05 MST\" .EndsAtUnix }} ({{ duration .DurationSeconds }}){{ end }}\n{{- if not $.Compact }}{{ with .GeneratorURL }}\n{{ link . \"Source\" }}{{ end }}{{ end }}\n{{- end }}\n{{- if .More }}\n\n{{ italic (printf \"… and %d more %s\" .More (plural .More \"alert\" \"alerts\")) }}\n{{- end }}"
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+🔥 <b>[FIRING:1] HighCPU</b>
+1 firing, 0 resolved
+🔥 HighCPU

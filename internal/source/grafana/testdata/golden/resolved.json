@@ -1,0 +1,60 @@
+{
+  "Source": "grafana",
+  "Format": "grafana-unified",
+  "Receiver": "webhook-ops",
+  "Status": "resolved",
+  "GroupKey": "{}:{alertname=\"HighCPU\"}",
+  "GroupLabels": {
+    "alertname": "HighCPU"
+  },
+  "CommonLabels": {
+    "alertname": "HighCPU",
+    "grafana_folder": "Infrastructure",
+    "instance": "web-01",
+    "severity": "critical"
+  },
+  "CommonAnnotations": {
+    "description": "CPU usage on the host has stayed above 90% for the last 5 minutes.",
+    "summary": "CPU usage above 90% for 5m"
+  },
+  "ExternalURL": "https://grafana.example.com",
+  "Version": "1",
+  "TruncatedAlerts": 0,
+  "Alerts": [
+    {
+      "Status": "resolved",
+      "Labels": {
+        "alertname": "HighCPU",
+        "grafana_folder": "Infrastructure",
+        "instance": "web-01",
+        "severity": "critical"
+      },
+      "Annotations": {
+        "description": "CPU usage on the host has stayed above 90% for the last 5 minutes.",
+        "summary": "CPU usage above 90% for 5m"
+      },
+      "StartsAt": "2026-12-04T09:00:00Z",
+      "EndsAt": "2026-12-04T09:08:00Z",
+      "GeneratorURL": "https://grafana.example.com/alerting/grafana/ce3k9xm1p4b7ka/view?orgId=1",
+      "Fingerprint": "3f1a9c6d2b8e4a70",
+      "SilenceURL": "https://grafana.example.com/alerting/silence/new?alertmanager=grafana\u0026matcher=__alert_rule_uid__%3Dce3k9xm1p4b7ka\u0026matcher=instance%3Dweb-01\u0026matcher=severity%3Dcritical\u0026orgId=1",
+      "DashboardURL": "",
+      "PanelURL": "",
+      "ImageURL": "",
+      "ValueString": "[ var='B' labels={instance=web-01} value=41.7 ], [ var='C' labels={instance=web-01} value=0 ]",
+      "RuleUID": "ce3k9xm1p4b7ka",
+      "Values": {
+        "B": 41.7,
+        "C": 0
+      },
+      "OrgID": 1
+    }
+  ],
+  "NotificationReason": "",
+  "RouteLabels": null,
+  "OrgID": 1,
+  "Title": "[RESOLVED] HighCPU (Infrastructure web-01 critical)",
+  "State": "ok",
+  "Message": "**Resolved**\n\nValue: B=41.7, C=0\nLabels:\n - alertname = HighCPU\n - grafana_folder = Infrastructure\n - instance = web-01\n - severity = critical\nAnnotations:\n - description = CPU usage on the host has stayed above 90% for the last 5 minutes.\n - summary = CPU usage above 90% for 5m\nSource: https://grafana.example.com/alerting/grafana/ce3k9xm1p4b7ka/view?orgId=1\nSilence: https://grafana.example.com/alerting/silence/new?alertmanager=grafana\u0026matcher=__alert_rule_uid__%3Dce3k9xm1p4b7ka\u0026matcher=instance%3Dweb-01\u0026matcher=severity%3Dcritical\u0026orgId=1\n",
+  "ReceivedAt": "2026-12-04T09:30:00Z"
+}

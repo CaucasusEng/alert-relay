@@ -1,0 +1,52 @@
+name: Feature request
+description: Suggest an improvement or a new capability.
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tell us about the problem first. A clear problem is more useful than a finished design.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do, and what gets in the way?
+      placeholder: When an alert fires at night I want ..., but today ...
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to happen?
+      description: Plain words are fine. A sketch or an example message helps.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What do you do today instead?
+      description: Workarounds, or other ideas you considered.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part is it about?
+      multiple: true
+      options:
+        - A new alert source
+        - A new destination (besides Telegram and WhatsApp)
+        - Message templates
+        - Routing rules, muting or tags
+        - Web admin
+        - Operations (Docker, metrics, backup)
+        - Documentation
+        - Other
+  - type: dropdown
+    id: help
+    attributes:
+      label: Could you help build it?
+      options:
+        - "No, I am asking"
+        - "Yes, I could send a pull request"
+        - "Yes, with some guidance"
+    validations:
+      required: true

@@ -1,0 +1,59 @@
+{{define "content"}}
+<h1>Help</h1>
+<p class="lede">Short answers to the questions people ask most.</p>
+
+<section class="prose" aria-labelledby="h-how">
+<h2 id="h-how">How does it work?</h2>
+<ol>
+<li>You create an <strong>endpoint</strong>. It gives you a web address and a secret.</li>
+<li>You paste them into Grafana or Alertmanager, so they know where to send alerts.</li>
+<li>When an alert fires, Alert Relay turns it into a short message and sends it to Telegram or WhatsApp.</li>
+</ol>
+<p><a class="btn primary" href="/endpoints/new">Create an endpoint</a></p>
+</section>
+
+<section class="prose" aria-labelledby="h-chat">
+<h2 id="h-chat">Where do I find my Telegram chat ID?</h2>
+<p>First, make a bot: open Telegram, message <strong>@BotFather</strong>, send <code>/newbot</code> and follow the steps. It gives you a bot token. Paste that token when you create an endpoint.</p>
+<p><strong>The easy way:</strong> add your bot to the group or channel where alerts should appear, send any message there, then press <strong>Choose from my chats</strong> next to the chat ID. Pick the chat from the list and its number is filled in for you. If your chat is missing, send another message in it and press <strong>Refresh</strong>. You can always press <strong>Or type it yourself</strong>.</p>
+<p><strong>The manual way:</strong> to get the chat ID, open <code>https://api.telegram.org/bot&lt;your token&gt;/getUpdates</code> in a browser and look for <code>"chat":{"id":...</code>. Group IDs usually start with a minus sign, like <code>-1001234567890</code>. For a public channel you can type its name instead, like <code>@mychannel</code>.</p>
+</section>
+
+<section class="prose" aria-labelledby="h-whatsapp">
+<h2 id="h-whatsapp">Can I send alerts to WhatsApp?</h2>
+<p>Yes, but it is off until the person who runs this server turns it on (the <a href="/whatsapp">WhatsApp page</a> shows how). After that, open the WhatsApp page, press <strong>Pair phone</strong> and scan the code with your phone.</p>
+<p>Once your phone is linked, press <strong>Choose a contact or group</strong> next to the number field to pick a person or group from your phone. Before the phone is linked, the button says <strong>Pair your phone first</strong>.</p>
+<p>To see all your people and groups at once, open the <a href="/whatsapp">WhatsApp page</a>: the list is there as soon as your phone is linked. For Telegram, open <a href="/settings#bots">Settings</a> and press <strong>See chats this bot can reach</strong>. Each row has <strong>Copy id</strong> and <strong>Send alerts here</strong>. On an endpoint, press <strong>Change</strong> next to "Sends to" to pick another one.</p>
+<p>WhatsApp has no official way to do this, so the number you link could be blocked. Use a dedicated number and keep the volume low. Telegram is the safer choice.</p>
+</section>
+
+<section class="prose" aria-labelledby="h-test">
+<h2 id="h-test">How do I know it works?</h2>
+<p>Open your endpoint and press <strong>Send test message</strong>. A message should show up in your chat within a few seconds, and the page tells you when it was delivered. If it fails, the page says why and what to do.</p>
+</section>
+
+<section class="prose" aria-labelledby="h-secret">
+<h2 id="h-secret">I lost my secret</h2>
+<p>The secret is shown only once, when you create the endpoint. Open the endpoint and press <strong>Create a new secret</strong>. The old secret keeps working for a day, so you have time to update Grafana or Alertmanager.</p>
+</section>
+
+<section class="prose" aria-labelledby="h-nothing">
+<h2 id="h-nothing">Grafana or Alertmanager shows an error</h2>
+<ul>
+<li><strong>Unauthorized:</strong> the secret or the username in Grafana or Alertmanager does not match. Copy them again from the endpoint page.</li>
+<li><strong>Not found:</strong> the address is wrong, or the endpoint is turned off. Check both on the endpoint page.</li>
+<li><strong>Alertmanager:</strong> it does not retry when the secret is wrong, so that alert is lost. Fix the setting and wait for the next alert.</li>
+</ul>
+</section>
+
+<section class="prose" aria-labelledby="h-status">
+<h2 id="h-status">What do the labels mean?</h2>
+<dl>
+<dt>Delivered</dt><dd>The message reached Telegram or WhatsApp.</dd>
+<dt>Sending</dt><dd>The message is waiting or being sent. Alert Relay retries by itself.</dd>
+<dt>Failed</dt><dd>Alert Relay gave up. Open it to see why, then press Retry.</dd>
+<dt>Skipped (muted)</dt><dd>A mute rule matched, so nothing was sent on purpose.</dd>
+<dt>Skipped (repeat)</dt><dd>The same alert was sent a moment ago, so Alert Relay skipped the repeat.</dd>
+</dl>
+</section>
+{{end}}

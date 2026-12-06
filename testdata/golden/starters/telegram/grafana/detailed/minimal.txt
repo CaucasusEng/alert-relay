@@ -1,0 +1,9 @@
+🔥 <b>[FIRING:1] (TestAlert example.local:9100)</b>
+1 firing, 0 resolved
+
+🔥 <b>TestAlert</b>
+summary: Notification test
+alertname = <code>TestAlert</code>
+instance = <code>example.local:9100</code>
+Started: 2026-12-04 09:00:00 UTC
+<a href="https://grafana.example.com/alerting/silence/new?alertmanager=grafana&amp;matcher=alertname%3DTestAlert&amp;matcher=instance%3Dexample.local%3A9100&amp;orgId=1">Silence</a>

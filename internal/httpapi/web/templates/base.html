@@ -1,0 +1,32 @@
+{{define "loading"}}<div class="skel" role="status"><span class="offscreen">Loading...</span><i></i><i></i><i></i></div>{{end}}
+{{define "base"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>{{.Title}} - Alert Relay</title>
+<link rel="icon" href="{{asset "favicon.svg"}}" type="image/svg+xml">
+<link rel="stylesheet" href="{{asset "app.css"}}">
+</head>
+<body data-page="{{.Page}}" data-whatsapp="{{if .WhatsApp}}1{{else}}0{{end}}">
+<a class="skip" href="#main">Skip to content</a>
+{{if not .Public}}<header class="top">
+<div class="top-in">
+<a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Alert Relay</a>
+<nav aria-label="Main">
+<ul>{{range .Nav}}<li><a href="{{.Href}}"{{if .Current}} aria-current="page"{{end}}>{{.Label}}</a></li>{{end}}</ul>
+</nav>
+<a class="help-link" href="/help"{{if .HelpCurrent}} aria-current="page"{{end}}>Help</a>
+</div>
+</header>{{end}}
+<main id="main" class="{{if .Public}}narrow{{end}}"{{if .ID}} data-id="{{.ID}}"{{end}}>
+{{template "content" .}}
+<noscript><p class="notice warn">This page needs JavaScript. Turn it on in your browser and reload.</p></noscript>
+</main>
+<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+{{if and .Version (not .Public)}}<footer class="foot">Alert Relay {{.Version}}</footer>{{end}}
+{{range .Scripts}}<script src="{{.}}" defer></script>
+{{end}}</body>
+</html>
+{{end}}

@@ -1,0 +1,151 @@
+# alert-relay compose file. Run from anywhere with:
+#   docker compose -f deploy/docker-compose.yml up -d --build            # Postgres variant (default)
+#   docker compose -f deploy/docker-compose.yml up -d --build alert-relay-sqlite   # SQLite-only variant
+#   docker compose -f deploy/docker-compose.yml --profile redis up -d --build alert-relay-redis   # Postgres + Redis variant
+# or `make compose-up` / `make compose-up-sqlite` / `make compose-up-redis` / `make compose-down`.
+#
+# Settings and secrets come from deploy/.env (copy deploy/.env.example; Compose reads
+# .env from the directory of the first -f file). The non-secret defaults live in
+# deploy/config.example.yaml, mounted read-only at /etc/alert-relay/config.yaml and
+# selected through ALERT_RELAY_CONFIG so `serve`, `healthcheck` and `dev seed` all
+# see it. Environment variables below override that file (precedence: defaults <
+# file < environment < flags). Secrets are never written into the file.
+#
+# Run a SINGLE alert-relay replica per WhatsApp session: WhatsApp keeps one
+# linked-device session. With SQLite the queue also assumes one process per
+# database file (D9). The default is alert-relay + Postgres; `--profile sqlite`
+# selects the single-container SQLite variant; `--profile redis` adds Redis as the
+# queue dispatch transport (queue.driver=redis, README "Queue backends"). Start
+# only ONE of the three alert-relay services: they all publish the same port.
+
+x-alert-relay: &alert-relay
+  build:
+    context: ..
+    dockerfile: deploy/Dockerfile
+    args:
+      VERSION: ${ALERT_RELAY_VERSION:-dev}
+  image: alert-relay:${ALERT_RELAY_VERSION:-dev}
+  restart: unless-stopped
+  ports:
+    # Loopback by default; set BIND_ADDR=0.0.0.0 only when no reverse proxy fronts it.
+    - "${BIND_ADDR:-127.0.0.1}:${HTTP_PORT:-8080}:8080"
+  volumes:
+    - ./config.example.yaml:/etc/alert-relay/config.yaml:ro
+  # Nothing is written outside the /data volume: logs go to stdout.
+  read_only: true
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  environment: &alert-relay-env
+    ALERT_RELAY_CONFIG: /etc/alert-relay/config.yaml
+    ALERT_RELAY_SERVER__PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
+    ALERT_RELAY_LOG__FORMAT: json
+    ALERT_RELAY_ADMIN__USERNAME: ${ADMIN_USERNAME:-admin}
+    ALERT_RELAY_ADMIN__PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:?run `alert-relay hash-password` and set ADMIN_PASSWORD_HASH in deploy/.env}
+    # Secure cookies by default. Browsers accept them on http://localhost; for any
+    # other plain-HTTP address (development only!) set COOKIE_SECURE=false in
+    # deploy/.env. Behind TLS leave it true (it is refused with an https PUBLIC_URL).
+    ALERT_RELAY_ADMIN__COOKIE_SECURE: ${COOKIE_SECURE:-true}
+    ALERT_RELAY_CRYPTO__ACTIVE_KEY_ID: k1
+    ALERT_RELAY_CRYPTO__KEYS__K1: ${CRYPTO_KEY_K1:?run `alert-relay gen-key` and set CRYPTO_KEY_K1 in deploy/.env}
+    ALERT_RELAY_WHATSAPP__ENABLED: "false"
+
+services:
+  postgres:
+    # Pinned by digest (multi-arch index, looked up 2026-12-04); Dependabot updates it.
+    image: postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: relay
+      # Required for this variant (the SQLite variant ignores it). Use URL-safe
+      # characters only: it is embedded in the DSN below.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      POSTGRES_DB: relay
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U relay -d relay"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  alert-relay:
+    <<: *alert-relay
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      <<: *alert-relay-env
+      ALERT_RELAY_DATABASE__DRIVER: postgres
+      # sslmode=disable is acceptable on this private compose network only; use
+      # sslmode=verify-full if the database ever moves off-host.
+      ALERT_RELAY_DATABASE__DSN: postgres://relay:${POSTGRES_PASSWORD:-}@postgres:5432/relay?sslmode=disable
+
+  # SQLite-only variant: one container, database in the alert-relay-data volume.
+  # Start it by name (naming a service enables its profile):
+  #   docker compose -f deploy/docker-compose.yml up -d --build alert-relay-sqlite
+  alert-relay-sqlite:
+    <<: *alert-relay
+    profiles: ["sqlite"]
+    volumes:
+      - ./config.example.yaml:/etc/alert-relay/config.yaml:ro
+      - alert-relay-data:/data
+    environment:
+      <<: *alert-relay-env
+      ALERT_RELAY_DATABASE__DRIVER: sqlite
+      ALERT_RELAY_DATABASE__PATH: /data/alert-relay.db
+
+  # Redis profile: alert-relay + Postgres + Redis as the queue dispatch transport.
+  # Redis only carries "which delivery id is due when": the database stays the
+  # source of truth, and Redis may be flushed or lost without losing a delivery.
+  #   docker compose -f deploy/docker-compose.yml --profile redis up -d --build alert-relay-redis
+  alert-relay-redis:
+    <<: *alert-relay
+    profiles: ["redis"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      <<: *alert-relay-env
+      ALERT_RELAY_DATABASE__DRIVER: postgres
+      ALERT_RELAY_DATABASE__DSN: postgres://relay:${POSTGRES_PASSWORD:-}@postgres:5432/relay?sslmode=disable
+      ALERT_RELAY_QUEUE__DRIVER: redis
+      ALERT_RELAY_QUEUE__REDIS__ADDR: redis:6379
+      # Secret: environment only (never in the config file).
+      ALERT_RELAY_QUEUE__REDIS__PASSWORD: ${REDIS_PASSWORD:-}
+
+  redis:
+    # Pinned by digest (multi-arch index, looked up 2026-12-04); Dependabot updates it.
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    profiles: ["redis"]
+    restart: unless-stopped
+    # REDIS_PASSWORD defaults to empty only so the other variants can start without
+    # it (Compose interpolates the whole file); this service refuses to start when it
+    # is empty, so Redis never runs without authentication.
+    # Not published to the host: only the compose network reaches it. No
+    # persistence (the queue state is rebuilt from the database). The password is
+    # read from the environment by the shell, so it is not written into this file.
+    command: ["sh", "-c", "[ -n \"$$REDIS_PASSWORD\" ] || { echo 'REDIS_PASSWORD must be set in deploy/.env (e.g. openssl rand -hex 24)' >&2; exit 1; }; exec redis-server --requirepass \"$$REDIS_PASSWORD\" --save '' --appendonly no --maxmemory 128mb --maxmemory-policy noeviction"]
+    user: redis
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      REDISCLI_AUTH: ${REDIS_PASSWORD:-}
+    read_only: true
+    tmpfs:
+      - /data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata: {}
+  alert-relay-data: {}

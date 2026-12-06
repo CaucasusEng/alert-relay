@@ -1,0 +1,10 @@
+[
+  {
+    "code": "unknown_label",
+    "column": 18,
+    "key": "sevrity",
+    "line": 1,
+    "message": "The label \"sevrity\" has not appeared in any alert received by this endpoint. Did you mean \"severity\"? If it is missing, nothing is shown.",
+    "suggest": "severity"
+  }
+]

@@ -1,0 +1,30 @@
+{
+  "items": [
+    {
+      "id": "<UUID>",
+      "endpoint_id": "<ID>",
+      "received_at": "2026-12-04T09:00:00Z",
+      "remote_ip": "admin",
+      "method": "POST",
+      "content_length": 1286,
+      "user_agent": "Alertmanager/0.35.1",
+      "source_requested": "auto",
+      "source_detected": "alertmanager",
+      "detect_outcome": "alertmanager",
+      "detect_score": 100,
+      "format": "alertmanager-v4",
+      "outcome": "accepted",
+      "http_status": 202,
+      "alert_count": 1,
+      "firing_count": 1,
+      "group_key": "{}:{alertname=\"HighCPU\"}",
+      "truncated_alerts": 0,
+      "error": "",
+      "duration_ms": 0,
+      "tags": {}
+    }
+  ],
+  "next_cursor": "<CURSOR>",
+  "total": 2
+}
+

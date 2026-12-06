@@ -1,0 +1,29 @@
+🔥 <b>[FIRING:2, RESOLVED:1] DiskSpaceLow (Infrastructure critical)</b>
+
+🔥 <b>DiskSpaceLow</b> (critical)
+Folder: Infrastructure
+Less than 10% disk space left
+The root filesystem has less than 10% free space.
+<code>[ var='B' labels={instance=db-01} value=6.3 ], [ var='C' labels={instance=db-01} value=1 ]</code>
+Started: 2026-12-04 09:00:00 UTC
+<a href="https://grafana.example.com/alerting/silence/new?alertmanager=grafana&amp;matcher=__alert_rule_uid__%3Dde7q2wz8r1c5mb&amp;matcher=instance%3Ddb-01&amp;matcher=severity%3Dcritical&amp;orgId=1">Silence</a>
+<a href="https://grafana.example.com/alerting/grafana/de7q2wz8r1c5mb/view?orgId=1">Rule</a>
+
+🔥 <b>DiskSpaceLow</b> (critical)
+Folder: Infrastructure
+Less than 10% disk space left
+The root filesystem has less than 10% free space.
+<code>[ var='B' labels={instance=db-02} value=8.9 ], [ var='C' labels={instance=db-02} value=1 ]</code>
+Started: 2026-12-04 09:02:00 UTC
+<a href="https://grafana.example.com/alerting/silence/new?alertmanager=grafana&amp;matcher=__alert_rule_uid__%3Dde7q2wz8r1c5mb&amp;matcher=instance%3Ddb-02&amp;matcher=severity%3Dcritical&amp;orgId=1">Silence</a>
+<a href="https://grafana.example.com/alerting/grafana/de7q2wz8r1c5mb/view?orgId=1">Rule</a>
+
+✅ <b>DiskSpaceLow</b> (critical)
+Folder: Infrastructure
+Less than 10% disk space left
+The root filesystem has less than 10% free space.
+<code>[ var='B' labels={instance=db-03} value=24.5 ], [ var='C' labels={instance=db-03} value=0 ]</code>
+Started: 2026-12-04 09:00:00 UTC
+Ended: 2026-12-04 09:06:00 UTC (6m 0s)
+<a href="https://grafana.example.com/alerting/silence/new?alertmanager=grafana&amp;matcher=__alert_rule_uid__%3Dde7q2wz8r1c5mb&amp;matcher=instance%3Ddb-03&amp;matcher=severity%3Dcritical&amp;orgId=1">Silence</a>
+<a href="https://grafana.example.com/alerting/grafana/de7q2wz8r1c5mb/view?orgId=1">Rule</a>

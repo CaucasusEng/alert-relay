@@ -1,0 +1,110 @@
+{
+  "Source": "grafana",
+  "Format": "grafana-unified",
+  "Receiver": "webhook-ops",
+  "Status": "firing",
+  "GroupKey": "{}:{grafana_folder=\"Infrastructure\"}",
+  "GroupLabels": {
+    "grafana_folder": "Infrastructure"
+  },
+  "CommonLabels": {
+    "grafana_folder": "Infrastructure"
+  },
+  "CommonAnnotations": {},
+  "ExternalURL": "https://grafana.example.com",
+  "Version": "1",
+  "TruncatedAlerts": 0,
+  "Alerts": [
+    {
+      "Status": "firing",
+      "Labels": {
+        "alertname": "HighCPU",
+        "grafana_folder": "Infrastructure",
+        "instance": "web-01",
+        "severity": "critical"
+      },
+      "Annotations": {
+        "description": "CPU usage on the host has stayed above 90% for the last 5 minutes.",
+        "summary": "CPU usage above 90% for 5m"
+      },
+      "StartsAt": "2026-12-04T09:00:00Z",
+      "EndsAt": "0001-01-01T00:00:00Z",
+      "GeneratorURL": "https://grafana.example.com/alerting/grafana/ce3k9xm1p4b7ka/view?orgId=1",
+      "Fingerprint": "3f1a9c6d2b8e4a70",
+      "SilenceURL": "https://grafana.example.com/alerting/silence/new?alertmanager=grafana\u0026matcher=__alert_rule_uid__%3Dce3k9xm1p4b7ka\u0026matcher=instance%3Dweb-01\u0026matcher=severity%3Dcritical\u0026orgId=1",
+      "DashboardURL": "",
+      "PanelURL": "",
+      "ImageURL": "",
+      "ValueString": "[ var='B' labels={instance=web-01} value=94.2 ], [ var='C' labels={instance=web-01} value=1 ]",
+      "RuleUID": "ce3k9xm1p4b7ka",
+      "Values": {
+        "B": 94.2,
+        "C": 1
+      },
+      "OrgID": 1
+    },
+    {
+      "Status": "firing",
+      "Labels": {
+        "alertname": "DiskSpaceLow",
+        "grafana_folder": "Infrastructure",
+        "instance": "db-01",
+        "severity": "warning"
+      },
+      "Annotations": {
+        "description": "The root filesystem has less than 10% free space.",
+        "summary": "Less than 10% disk space left"
+      },
+      "StartsAt": "2026-12-04T09:01:00Z",
+      "EndsAt": "0001-01-01T00:00:00Z",
+      "GeneratorURL": "https://grafana.example.com/alerting/grafana/de7q2wz8r1c5mb/view?orgId=1",
+      "Fingerprint": "6b2d0e7f91a34c58",
+      "SilenceURL": "https://grafana.example.com/alerting/silence/new?alertmanager=grafana\u0026matcher=__alert_rule_uid__%3Dde7q2wz8r1c5mb\u0026matcher=instance%3Ddb-01\u0026matcher=severity%3Dwarning\u0026orgId=1",
+      "DashboardURL": "",
+      "PanelURL": "",
+      "ImageURL": "",
+      "ValueString": "[ var='B' labels={instance=db-01} value=9.1 ], [ var='C' labels={instance=db-01} value=1 ]",
+      "RuleUID": "de7q2wz8r1c5mb",
+      "Values": {
+        "B": 9.1,
+        "C": 1
+      },
+      "OrgID": 1
+    },
+    {
+      "Status": "firing",
+      "Labels": {
+        "alertname": "ServiceDown",
+        "grafana_folder": "Infrastructure",
+        "instance": "cache-01",
+        "severity": "warning"
+      },
+      "Annotations": {
+        "description": "The health check endpoint has not responded for 3 minutes.",
+        "summary": "Service health check failing"
+      },
+      "StartsAt": "2026-12-04T09:03:00Z",
+      "EndsAt": "0001-01-01T00:00:00Z",
+      "GeneratorURL": "https://grafana.example.com/alerting/grafana/fe1v6ty3n9d2oc/view?orgId=1",
+      "Fingerprint": "d05b8e2a6f1c3794",
+      "SilenceURL": "https://grafana.example.com/alerting/silence/new?alertmanager=grafana\u0026matcher=__alert_rule_uid__%3Dfe1v6ty3n9d2oc\u0026matcher=instance%3Dcache-01\u0026matcher=severity%3Dwarning\u0026orgId=1",
+      "DashboardURL": "",
+      "PanelURL": "",
+      "ImageURL": "",
+      "ValueString": "[ var='B' labels={instance=cache-01} value=0 ], [ var='C' labels={instance=cache-01} value=1 ]",
+      "RuleUID": "fe1v6ty3n9d2oc",
+      "Values": {
+        "B": 0,
+        "C": 1
+      },
+      "OrgID": 1
+    }
+  ],
+  "NotificationReason": "",
+  "RouteLabels": null,
+  "OrgID": 1,
+  "Title": "[FIRING:3] Infrastructure ",
+  "State": "alerting",
+  "Message": "**Firing**\n\nValue: B=94.2, C=1\nLabels:\n - alertname = HighCPU\n - grafana_folder = Infrastructure\n - instance = web-01\n - severity = critical\nAnnotations:\n - description = CPU usage on the host has stayed above 90% for the last 5 minutes.\n - summary = CPU usage above 90% for 5m\nSource: https://grafana.example.com/alerting/grafana/ce3k9xm1p4b7ka/view?orgId=1\nSilence: https://grafana.example.com/alerting/silence/new?alertmanager=grafana\u0026matcher=__alert_rule_uid__%3Dce3k9xm1p4b7ka\u0026matcher=instance%3Dweb-01\u0026matcher=severity%3Dcritical\u0026orgId=1\n\nValue: B=9.1, C=1\nLabels:\n - alertname = DiskSpaceLow\n - grafana_folder = Infrastructure\n - instance = db-01\n - severity = warning\nAnnotations:\n - description = The root filesystem has less than 10% free space.\n - summary = Less than 10% disk space left\nSource: https://grafana.example.com/alerting/grafana/de7q2wz8r1c5mb/view?orgId=1\nSilence: https://grafana.example.com/alerting/silence/new?alertmanager=grafana\u0026matcher=__alert_rule_uid__%3Dde7q2wz8r1c5mb\u0026matcher=instance%3Ddb-01\u0026matcher=severity%3Dwarning\u0026orgId=1\n\nValue: B=0, C=1\nLabels:\n - alertname = ServiceDown\n - grafana_folder = Infrastructure\n - instance = cache-01\n - severity = warning\nAnnotations:\n - description = The health check endpoint has not responded for 3 minutes.\n - summary = Service health check failing\nSource: https://grafana.example.com/alerting/grafana/fe1v6ty3n9d2oc/view?orgId=1\nSilence: https://grafana.example.com/alerting/silence/new?alertmanager=grafana\u0026matcher=__alert_rule_uid__%3Dfe1v6ty3n9d2oc\u0026matcher=instance%3Dcache-01\u0026matcher=severity%3Dwarning\u0026orgId=1\n",
+  "ReceivedAt": "2026-12-04T09:30:00Z"
+}

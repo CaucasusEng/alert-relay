@@ -1,0 +1,10 @@
+[
+  {
+    "code": "unknown_label",
+    "column": 31,
+    "key": "tem",
+    "line": 1,
+    "message": "The label \"tem\" has not appeared in any alert received by this endpoint. Did you mean \"team\"? If it is missing, nothing is shown.",
+    "suggest": "team"
+  }
+]

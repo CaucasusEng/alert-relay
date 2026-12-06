@@ -1,0 +1,7 @@
+apiVersion: 1
+datasources:
+  - name: Random data
+    uid: dev-testdata
+    type: grafana-testdata-datasource
+    access: proxy
+    isDefault: true

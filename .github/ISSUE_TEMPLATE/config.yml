@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/NoobforAl/alert-relay/security/advisories/new
+    about: Report a vulnerability privately. Please do not open a public issue.
+  - name: User guide and troubleshooting
+    url: https://github.com/NoobforAl/alert-relay/blob/main/docs/webhook/README.md
+    about: Setup, configuration, templates, and a troubleshooting section.

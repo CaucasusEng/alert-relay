@@ -1,0 +1,38 @@
+{
+  "items": [
+    {
+      "id": "<ID>",
+      "name": "stats",
+      "source": "auto",
+      "service": "telegram",
+      "url": "https://relay.example.com/webhook/telegram/<ID>",
+      "connection_id": "<UUID>",
+      "destination": {
+        "chat_id": "-1001234567890",
+        "parse_mode": "HTML"
+      },
+      "template": "",
+      "enabled": true,
+      "auth": {
+        "mode": "bearer"
+      },
+      "secret_hint": "<HINT>",
+      "previous_secret_expires_at": null,
+      "repeat_suppress_seconds": 0,
+      "timezone": "",
+      "tags": {},
+      "created_at": "2026-12-04T09:00:00Z",
+      "updated_at": "2026-12-04T09:00:00Z",
+      "warnings": [],
+      "stats": {
+        "last_request_at": "2026-12-04T09:00:00Z",
+        "delivered_24h": 0,
+        "dead_24h": 0,
+        "pending": 1,
+        "last_delivery_status": "pending"
+      }
+    }
+  ],
+  "next_cursor": ""
+}
+

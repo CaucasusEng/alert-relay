@@ -1,0 +1,26 @@
+{
+  "items": [
+    {
+      "value": "120363025246125486@g.us",
+      "kind": "group",
+      "name": "Ops Team",
+      "detail": "Group · 12 members"
+    },
+    {
+      "value": "4915112345678",
+      "kind": "contact",
+      "name": "anna <b>smith</b>",
+      "detail": "+4915112345678"
+    },
+    {
+      "value": "4915112345679",
+      "kind": "contact",
+      "name": "Bob",
+      "detail": "+4915112345679"
+    }
+  ],
+  "note": "WhatsApp only shares people and groups your phone knows about; if someone is missing, type their number.",
+  "fetched_at": "2026-12-04T09:00:00Z",
+  "cached": false
+}
+

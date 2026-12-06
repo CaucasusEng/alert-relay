@@ -1,0 +1,14 @@
+*.tmpl text eol=lf
+testdata/golden/** text eol=lf
+*.sh text eol=lf
+Makefile text eol=lf
+deploy/Dockerfile text eol=lf
+.dockerignore text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.svg text eol=lf
+*.json text eol=lf

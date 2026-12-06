@@ -1,0 +1,3 @@
+🔥 <b>[FIRING:1] (TestAlert example.local:9100)</b>
+1 firing, 0 resolved
+🔥 TestAlert

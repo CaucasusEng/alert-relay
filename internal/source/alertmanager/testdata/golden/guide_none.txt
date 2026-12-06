@@ -1,0 +1,18 @@
+# Alertmanager receiver
+1. Add the receiver below to the receivers section of alertmanager.yml and route alerts to it (merge it into your existing route tree).
+2. This endpoint has no authentication configured; the receiver below sends no credentials.
+3. Validate with amtool check-config alertmanager.yml, then reload Alertmanager (SIGHUP or POST /-/reload).
+4. A 4xx answer from this relay (for example a wrong secret) makes Alertmanager drop that notification; only 5xx and network errors are retried.
+
+## alertmanager.yml (receivers and route) (yaml)
+```yaml
+receivers:
+  - name: alert-relay
+    webhook_configs:
+      - url: 'https://relay.example.com/webhook/telegram/5f0c9a1e7b3d4c28a6e1b9d04f7a3c55'
+        send_resolved: true
+        max_alerts: 0
+route:
+  receiver: alert-relay
+  group_by: ['alertname']
+```

@@ -1,0 +1,6 @@
+🔥 *[Alerting] High CPU on web-01*
+
+🔥 *High CPU on web-01* [critical]
+CPU usage on web-01 is above 90%.
+cpu_usage_percent=94.2
+Rule: https://grafana.example.com/d/dd4Zk8Qnz/web-overview?tab=alert&viewPanel=2&orgId=1

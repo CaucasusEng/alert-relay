@@ -1,0 +1,10 @@
+{{- /* starter: minimal */ -}}
+{{ statusEmoji .Status }} {{ bold (oneline .Title) }}
+{{ .Counts.Firing }} firing, {{ .Counts.Resolved }} resolved
+{{- if not .Compact }}
+{{- range .Alerts }}
+{{ statusEmoji .Status }} {{ .Name }}{{ end }}
+{{- end }}
+{{- if .More }}
+… and {{ .More }} more {{ plural .More "alert" "alerts" }}
+{{- end }}
