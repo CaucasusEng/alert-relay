@@ -62,7 +62,13 @@ metrics:
   # token: set via ALERT_RELAY_METRICS__TOKEN (16+ characters; scrapes then need a Bearer token)
 
 admin:
-  enabled: true
+  enabled: true                             # false: no admin pages or admin API anywhere (webhooks, health and metrics keep working)
+  # Where the admin is served. Empty: on server.listen next to the webhooks. A host:port such as 127.0.0.1:8081
+  # serves the admin ONLY there and keeps it off the public listener (it uses the same TLS settings).
+  listen: ""
+  # The address people type in the browser for the admin (used for the CSRF origin check). Empty: derived from
+  # admin.listen (http://localhost:8081). Set it when the admin is reached through another host name or port.
+  public_url: ""
   username: admin
   # password_hash: set via ALERT_RELAY_ADMIN__PASSWORD_HASH (create with: alert-relay hash-password)
   session_ttl: 12h

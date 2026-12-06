@@ -33,7 +33,7 @@ GOLANGCI_LINT_VERSION := 2.14.0
 GOVULNCHECK_VERSION   := v1.8.0
 GOSEC_VERSION         := v2.30.0
 
-.PHONY: help build assets run web-tools web-tools-check lint-web lint-web-selftest fix-web fmt-web fmt-web-check dev-config dev-config-full dev dev-seed dev-demo dev-demo-reset dev-senders-up dev-senders-alerts dev-senders-down dev-docker-check dev-infra-up dev-infra-down dev-infra-reset dev-full dev-demo-full fix test test-pg test-race fuzz lint vuln sec fmt fmt-check \
+.PHONY: help build assets run web-tools web-tools-check lint-web lint-web-selftest fix-web fmt-web fmt-web-check dev-config dev-config-full dev dev-private dev-seed dev-demo dev-demo-reset dev-senders-up dev-senders-alerts dev-senders-down dev-docker-check dev-infra-up dev-infra-down dev-infra-reset dev-full dev-demo-full fix test test-pg test-race fuzz lint vuln sec fmt fmt-check \
         tidy tidy-check sync-samples golden-update docs-check check \
         docker-build docker-lint docker-smoke compose-up compose-up-sqlite compose-up-redis compose-down tools clean
 
@@ -89,6 +89,14 @@ define dev_run
 endef
 
 dev: dev-config ## Run for local development (SQLite, local queue; air live reload if installed, else go run) with config.dev.yaml
+	$(call dev_run,$(DEV_CONFIG))
+
+# DEV ONLY: like `make dev`, but with the admin on its own loopback listener (http://localhost:8081) and the
+# webhooks on :8082, the way a private first setup looks in production.
+dev-private: export ALERT_RELAY_ADMIN__LISTEN := 127.0.0.1:8081
+dev-private: export ALERT_RELAY_SERVER__LISTEN := 127.0.0.1:8082
+dev-private: export ALERT_RELAY_SERVER__PUBLIC_URL := http://localhost:8082
+dev-private: dev-config ## Run for local development with the admin on 127.0.0.1:8081 and the webhooks on :8082
 	$(call dev_run,$(DEV_CONFIG))
 
 # The throwaway PostgreSQL and Redis of the full dev mode (deploy/docker-compose.dev.yml,

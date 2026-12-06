@@ -15,6 +15,7 @@ COMPOSE_FILE=${COMPOSE_FILE:-deploy/docker-compose.yml}
 SERVICE=${SERVICE:-alert-relay-sqlite}
 VERSION=${ALERT_RELAY_VERSION:-smoke}
 PORT=${HTTP_PORT:-18080}
+ADMIN_PORT_SMOKE=${ADMIN_PORT:-18081}
 FIXTURE=${FIXTURE:-testdata/alertmanager/v4_firing.json}
 ENV_FILE=$(dirname "$COMPOSE_FILE")/.env
 
@@ -26,6 +27,8 @@ fi
 
 export ALERT_RELAY_VERSION=$VERSION
 export HTTP_PORT=$PORT
+export ADMIN_PORT=$ADMIN_PORT_SMOKE
+export ADMIN_PUBLIC_URL=http://localhost:$ADMIN_PORT_SMOKE
 compose() { docker compose -f "$COMPOSE_FILE" "$@"; }
 
 cleanup() {
@@ -84,6 +87,15 @@ code=$(curl -sS -o /dev/null -w '%{http_code}' -X POST "$base$path" \
   --data-binary "@$FIXTURE")
 [ "$code" = 202 ] || { echo "smoke: expected 202, got $code" >&2; exit 1; }
 
+echo "smoke: admin is on its own port only"
+admin=http://127.0.0.1:$ADMIN_PORT_SMOKE
+code=$(curl -sS -o /dev/null -w '%{http_code}' "$admin/login")
+[ "$code" = 200 ] || { echo "smoke: admin /login on :$ADMIN_PORT_SMOKE expected 200, got $code" >&2; exit 1; }
+code=$(curl -sS -o /dev/null -w '%{http_code}' "$base/login")
+[ "$code" = 404 ] || { echo "smoke: /login on the webhook port expected 404, got $code" >&2; exit 1; }
+code=$(curl -sS -o /dev/null -w '%{http_code}' "$base/api/v1/meta")
+[ "$code" = 404 ] || { echo "smoke: /api/v1/meta on the webhook port expected 404, got $code" >&2; exit 1; }
+
 echo "smoke: container health"
 cid=$(compose ps -q "$SERVICE")
 i=0
@@ -92,4 +104,4 @@ until [ "$(docker inspect -f '{{.State.Health.Status}}' "$cid")" = healthy ]; do
   [ "$i" -le 40 ] || { echo "smoke: container never became healthy" >&2; exit 1; }
   sleep 2
 done
-echo "smoke: OK (readyz ready, webhook 202, healthcheck healthy)"
+echo "smoke: OK (readyz ready, webhook 202, admin only on its own port, healthcheck healthy)"

@@ -125,5 +125,5 @@ func TestKeysAndEnvName(t *testing.T) {
 	assert.Equal(t, "ALERT_RELAY_QUEUE__MAX_ATTEMPTS", EnvName("queue.max_attempts"))
 	assert.Equal(t, "ALERT_RELAY_CRYPTO__KEYS", EnvName("crypto.keys"))
 	assert.Contains(t, Keys(), "whatsapp.reconnect.max")
-	assert.Len(t, Keys(), 113)
+	assert.Len(t, Keys(), 115)
 }

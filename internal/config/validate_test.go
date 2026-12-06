@@ -175,12 +175,165 @@ func TestValidate_Rules(t *testing.T) {
 func TestWarnings(t *testing.T) {
 	t.Parallel()
 	c := validConfig(t)
-	assert.Len(t, c.Warnings(), 1, "only the empty public_url warns by default: %v", c.Warnings())
+	assert.Len(t, c.Warnings(), 2, "the empty public_url and the shared public listener warn by default: %v", c.Warnings())
 	c.Server.PublicURL = "https://relay.example.com"
+	c.Server.Listen = "127.0.0.1:8080"
 	assert.Empty(t, c.Warnings())
 	c.Admin.CookieSecure = false
 	c.Server.PublicURL = "http://localhost:8080"
 	assert.Len(t, c.Warnings(), 1, "cookie_secure=false warns: %v", c.Warnings())
+}
+
+func TestAdminModes_Validation(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name   string
+		mutate func(c *Config)
+		path   string // expected problem path; "" means valid
+	}{
+		{"separate listener", func(c *Config) { c.Admin.Listen = "127.0.0.1:8081" }, ""},
+		{"separate wildcard host", func(c *Config) { c.Admin.Listen = "0.0.0.0:8081" }, ""},
+		{"same as server.listen", func(c *Config) { c.Admin.Listen = ":8080" }, "admin.listen:"},
+		{"overlaps the wildcard server.listen", func(c *Config) { c.Admin.Listen = "127.0.0.1:8080" }, "admin.listen:"},
+		{"same as metrics.listen", func(c *Config) {
+			c.Metrics.Listen = "127.0.0.1:9090"
+			c.Admin.Listen = "127.0.0.1:9090"
+		}, "admin.listen:"},
+		{"not host:port", func(c *Config) { c.Admin.Listen = "8081" }, "admin.listen:"},
+		{"port out of range", func(c *Config) { c.Admin.Listen = "127.0.0.1:70000" }, "admin.listen:"},
+		{"admin disabled with a listen address", func(c *Config) {
+			c.Admin.Enabled = false
+			c.Admin.Listen = "127.0.0.1:8081"
+		}, "admin.listen:"},
+		{"admin disabled, no listen", func(c *Config) { c.Admin.Enabled = false }, ""},
+		{"public url ok", func(c *Config) {
+			c.Admin.Listen = "127.0.0.1:8081"
+			c.Admin.PublicURL = "https://admin.example.com"
+		}, ""},
+		{"public url relative", func(c *Config) { c.Admin.PublicURL = "admin.example.com" }, "admin.public_url:"},
+		{"public url with path", func(c *Config) { c.Admin.PublicURL = "https://admin.example.com/ui" }, "admin.public_url:"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			c := validConfig(t)
+			tc.mutate(c)
+			err := c.Validate()
+			if tc.path == "" {
+				require.NoError(t, err)
+				return
+			}
+			require.Error(t, err)
+			ps := problemsOf(t, err)
+			assert.True(t, hasProblem(ps, tc.path), "want %q in %v", tc.path, ps)
+		})
+	}
+	// The plain message names what to do.
+	c := validConfig(t)
+	c.Admin.Enabled, c.Admin.Listen = false, "127.0.0.1:8081"
+	assert.Contains(t, strings.Join(problemsOf(t, c.Validate()), "\n"), "admin.enabled=true")
+}
+
+func TestAdminModes_Warnings(t *testing.T) {
+	t.Parallel()
+	joined := func(c *Config) string { return strings.Join(c.Warnings(), "\n") }
+
+	c := validConfig(t)
+	assert.Contains(t, joined(c), "share the public listener; set admin.listen=127.0.0.1:8081", "shared + public listener")
+	c.Server.Listen = "127.0.0.1:8080"
+	assert.NotContains(t, joined(c), "share the public listener", "a loopback main listener is private already")
+
+	c = validConfig(t)
+	c.Admin.Listen = "127.0.0.1:8081"
+	assert.NotContains(t, joined(c), "reachable", "separate and loopback: nothing to warn about, got: %s", joined(c))
+	assert.NotContains(t, joined(c), "share the public listener")
+	c.Admin.Listen = "0.0.0.0:8081"
+	assert.Contains(t, joined(c), "admin pages are reachable from other machines: put them behind a VPN or a TLS reverse proxy")
+	c.Admin.Listen = "10.0.0.5:8081"
+	assert.Contains(t, joined(c), "reachable from other machines")
+
+	c = validConfig(t)
+	c.Admin.Enabled = false
+	assert.NotContains(t, joined(c), "share the public listener", "no admin, no warning")
+
+	c = validConfig(t)
+	c.Admin.PublicURL = "https://admin.example.com"
+	assert.Contains(t, joined(c), "admin.public_url is ignored")
+}
+
+func TestAdminURL(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name   string
+		mutate func(c *Config)
+		want   string
+		sep    bool
+	}{
+		{"shared uses server.public_url", func(c *Config) { c.Server.PublicURL = "https://relay.example.com" }, "https://relay.example.com", false},
+		{"shared, no public url", func(*Config) {}, "", false},
+		{"disabled", func(c *Config) { c.Admin.Enabled = false; c.Server.PublicURL = "https://x.example.com" }, "https://x.example.com", false},
+		{"loopback derives localhost", func(c *Config) { c.Admin.Listen = "127.0.0.1:8081" }, "http://localhost:8081", true},
+		{"ipv6 loopback derives localhost", func(c *Config) { c.Admin.Listen = "[::1]:8081" }, "http://localhost:8081", true},
+		{"wildcard derives localhost", func(c *Config) { c.Admin.Listen = "0.0.0.0:8081" }, "http://localhost:8081", true},
+		{"empty host derives localhost", func(c *Config) { c.Admin.Listen = ":8081" }, "http://localhost:8081", true},
+		{"concrete host is used", func(c *Config) { c.Admin.Listen = "10.0.0.5:8081" }, "http://10.0.0.5:8081", true},
+		{"tls makes it https", func(c *Config) {
+			c.Admin.Listen = "127.0.0.1:8081"
+			c.Server.TLS.CertFile, c.Server.TLS.KeyFile = "c.pem", "k.pem"
+		}, "https://localhost:8081", true},
+		{"explicit admin.public_url wins", func(c *Config) {
+			c.Admin.Listen = "127.0.0.1:8081"
+			c.Admin.PublicURL = "https://admin.example.com"
+			c.Server.PublicURL = "https://relay.example.com"
+		}, "https://admin.example.com", true},
+		{"server.public_url never leaks into the admin url", func(c *Config) {
+			c.Admin.Listen = "127.0.0.1:8081"
+			c.Server.PublicURL = "https://relay.example.com"
+		}, "http://localhost:8081", true},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			c := validConfig(t)
+			tc.mutate(c)
+			assert.Equal(t, tc.want, c.AdminURL())
+			assert.Equal(t, tc.sep, c.AdminSeparate())
+		})
+	}
+}
+
+func TestAdminModes_CookieSecureAgainstEffectiveURL(t *testing.T) {
+	t.Parallel()
+	// Shared: the public listener's https url decides (unchanged rule).
+	c := validConfig(t)
+	c.Server.PublicURL, c.Admin.CookieSecure = "https://relay.example.com", false
+	assert.True(t, hasProblem(problemsOf(t, c.Validate()), "admin.cookie_secure:"))
+
+	// Separate with a plain-HTTP admin url: the public https url no longer forces Secure on the admin cookie.
+	c = validConfig(t)
+	c.Server.PublicURL, c.Admin.CookieSecure = "https://relay.example.com", false
+	c.Admin.Listen = "127.0.0.1:8081"
+	require.NoError(t, c.Validate(), "the admin is plain HTTP on loopback")
+
+	// Separate with an https admin url (explicit or derived from server.tls): Secure is required.
+	c.Admin.PublicURL = "https://admin.example.com"
+	assert.True(t, hasProblem(problemsOf(t, c.Validate()), "admin.cookie_secure:"))
+	c.Admin.PublicURL = ""
+	c.Server.TLS.CertFile, c.Server.TLS.KeyFile = writeFile(t, "c.pem", "x"), writeFile(t, "k.pem", "x")
+	assert.True(t, hasProblem(problemsOf(t, c.Validate()), "admin.cookie_secure:"), "derived https")
+	c.Admin.CookieSecure = true
+	require.NoError(t, c.Validate())
+}
+
+func TestDevCredentials_AdminListenCountsAsAListener(t *testing.T) {
+	t.Parallel()
+	c := validConfig(t)
+	c.Server.Listen = "127.0.0.1:8080"
+	c.Admin.PasswordHash = publishedDevBcrypt
+	c.Admin.Listen = "127.0.0.1:8081"
+	require.NoError(t, c.Validate())
+	c.Admin.Listen = "0.0.0.0:8081"
+	assert.True(t, hasProblem(problemsOf(t, c.Validate()), "admin.password_hash:"), "a public admin listener refuses the published hash")
 }
 
 func TestValidate_MetricsNeedTokenOrSeparateListener(t *testing.T) {

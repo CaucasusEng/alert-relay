@@ -30,6 +30,8 @@ docker compose -f deploy/docker-compose.yml up -d    # or build the image: make 
 
 Tagged releases (`v1.2.3`) are published as signed multi-arch images at `ghcr.io/noobforal/alert-relay`, and only after all lint, tests and security checks passed. Run one with the example in the guide, section 2.3a.
 
+The admin pages do not have to face the internet: the Compose file serves them on their own loopback-only port (`http://localhost:8081`) and exposes only the webhook port, and `admin.enabled=false` switches them off once you are done; see [Keeping the admin private](docs/webhook/README.md#147-keeping-the-admin-private).
+
 Setup needs an admin password hash and an encryption key (`alert-relay hash-password`, `alert-relay gen-key`). Step by step, with every config key, is in the guide: **[docs/webhook/README.md](docs/webhook/README.md)**.
 
 ## Develop

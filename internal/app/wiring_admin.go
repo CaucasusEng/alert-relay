@@ -31,14 +31,24 @@ func (w *wiring) adminComponent() Component {
 		Start: func(context.Context) error {
 			cfg := w.r.cfg
 			if !cfg.Admin.Enabled {
-				w.r.log.Info("admin API disabled", "reason", "admin.enabled=false")
+				w.r.log.Info("admin: disabled", "reason", "admin.enabled=false")
 				return nil
 			}
 			log := w.r.log
+			if !cfg.AdminSeparate() {
+				if u := cfg.AdminURL(); u != "" {
+					log.Info("admin: shares the main listener, open "+u, "listen", cfg.Server.Listen)
+				} else {
+					log.Info("admin: shares the main listener", "listen", cfg.Server.Listen)
+				}
+			}
 
-			origin, err := middleware.NewOriginChecker(cfg.Server.PublicURL, cfg.Admin.AllowedOrigins)
+			// The CSRF origin check uses the address people type for the admin: server.public_url
+			// when the admin shares the main listener, admin.public_url (or the derived address)
+			// when it has its own.
+			origin, err := middleware.NewOriginChecker(cfg.AdminURL(), cfg.Admin.AllowedOrigins)
 			if err != nil {
-				return fmt.Errorf("server.public_url / admin.allowed_origins: %w", err)
+				return fmt.Errorf("server.public_url / admin.public_url / admin.allowed_origins: %w", err)
 			}
 			auth, err := adminauth.New(adminauth.Config{
 				Enabled:             true,
@@ -82,12 +92,12 @@ func (w *wiring) adminComponent() Component {
 				return fmt.Errorf("build admin service: %w", err)
 			}
 
-			mux := w.r.mux
+			mux := w.r.AdminMux()
 			auth.Register(mux)
 			previews, err := admin.Register(mux, admin.Deps{
 				Service:   svc,
 				Auth:      auth,
-				PublicURL: cfg.Server.PublicURL,
+				PublicURL: cfg.WebhookBaseURL(), // the webhook address, never the admin address
 				Logger:    log,
 			})
 			if err != nil {

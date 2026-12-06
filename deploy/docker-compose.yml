@@ -16,7 +16,14 @@
 # database file (D9). The default is alert-relay + Postgres; `--profile sqlite`
 # selects the single-container SQLite variant; `--profile redis` adds Redis as the
 # queue dispatch transport (queue.driver=redis, README "Queue backends"). Start
-# only ONE of the three alert-relay services: they all publish the same port.
+# only ONE of the three alert-relay services: they all publish the same ports.
+#
+# Two listeners: the webhook listener (:8080 in the container, published as
+# BIND_ADDR:HTTP_PORT) serves only /webhook/*, /healthz and /readyz; the admin
+# (web UI, admin API, WhatsApp pairing) listens on :8081 in the container and is
+# published on the host's loopback only (ADMIN_BIND_ADDR:ADMIN_PORT). Expose only
+# the webhook port to the network and reach the admin through an SSH tunnel or a
+# VPN. See README "Keeping the admin private".
 
 x-alert-relay: &alert-relay
   build:
@@ -29,6 +36,8 @@ x-alert-relay: &alert-relay
   ports:
     # Loopback by default; set BIND_ADDR=0.0.0.0 only when no reverse proxy fronts it.
     - "${BIND_ADDR:-127.0.0.1}:${HTTP_PORT:-8080}:8080"
+    # The admin: loopback only by default. Never set ADMIN_BIND_ADDR=0.0.0.0 without a VPN or a TLS proxy.
+    - "${ADMIN_BIND_ADDR:-127.0.0.1}:${ADMIN_PORT:-8081}:8081"
   volumes:
     - ./config.example.yaml:/etc/alert-relay/config.yaml:ro
   # Nothing is written outside the /data volume: logs go to stdout.
@@ -39,7 +48,13 @@ x-alert-relay: &alert-relay
     - ALL
   environment: &alert-relay-env
     ALERT_RELAY_CONFIG: /etc/alert-relay/config.yaml
+    # The webhook address (what Grafana and Alertmanager call).
     ALERT_RELAY_SERVER__PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
+    # The admin has its own listener. Inside the container it binds every interface so the published
+    # port can reach it; the host side is loopback-only (see ports). ADMIN_PUBLIC_URL is the address you
+    # type in the browser (also used for the CSRF origin check): change it with ADMIN_PORT or a tunnel.
+    ALERT_RELAY_ADMIN__LISTEN: 0.0.0.0:8081
+    ALERT_RELAY_ADMIN__PUBLIC_URL: ${ADMIN_PUBLIC_URL:-http://localhost:8081}
     ALERT_RELAY_LOG__FORMAT: json
     ALERT_RELAY_ADMIN__USERNAME: ${ADMIN_USERNAME:-admin}
     ALERT_RELAY_ADMIN__PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:?run `alert-relay hash-password` and set ADMIN_PASSWORD_HASH in deploy/.env}

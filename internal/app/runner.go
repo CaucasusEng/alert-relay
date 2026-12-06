@@ -126,20 +126,23 @@ type Runner struct {
 	metrics metrics.Recorder
 	box     secrets.Box
 	mux     *http.ServeMux
-	wiring  *wiring
-	version string
+	// adminMux serves the admin UI and API on their own listener; nil unless admin.listen is set.
+	adminMux *http.ServeMux
+	wiring   *wiring
+	version  string
 
 	mu         sync.Mutex
 	components []Component
 	checks     []namedCheck
 	wrappers   []func(http.Handler) http.Handler
 
-	ready    atomic.Bool
-	draining atomic.Bool
-	started  chan struct{}
-	addrMu   sync.Mutex
-	addrs    []string
-	wg       sync.WaitGroup
+	ready     atomic.Bool
+	draining  atomic.Bool
+	started   chan struct{}
+	addrMu    sync.Mutex
+	addrs     []string
+	adminAddr string
+	wg        sync.WaitGroup
 }
 
 type namedCheck struct {
@@ -188,6 +191,9 @@ func NewRunner(cfg *config.Config, opts ...Option) (*Runner, error) {
 		cfg: cfg, log: logger, logDone: closer, metrics: rec, box: box, version: o.version,
 		mux: http.NewServeMux(), started: make(chan struct{}),
 	}
+	if cfg.AdminSeparate() {
+		r.adminMux = http.NewServeMux()
+	}
 	if !o.bare {
 		registerComponents(r)
 	}
@@ -214,7 +220,25 @@ func (r *Runner) Box() secrets.Box { return r.box }
 // before Run.
 func (r *Runner) Mux() *http.ServeMux { return r.mux }
 
-// Use appends handler middleware applied around the main mux; the first Use call
+// AdminMux returns the mux the admin UI, admin API, auth and WhatsApp pairing
+// routes are registered on: the separate admin listener's mux when admin.listen
+// is set, otherwise the main mux (the admin shares the main listener).
+func (r *Runner) AdminMux() *http.ServeMux {
+	if r.adminMux != nil {
+		return r.adminMux
+	}
+	return r.mux
+}
+
+// AdminAddr returns the bound address of the separate admin listener, or ""
+// when the admin shares the main listener or is disabled.
+func (r *Runner) AdminAddr() string {
+	r.addrMu.Lock()
+	defer r.addrMu.Unlock()
+	return r.adminAddr
+}
+
+// Use appends handler middleware applied around the main mux and the admin mux; the first Use call
 // is the innermost layer, so call order is inside-out (for the order
 // Recover(RequestID(AccessLog(SecurityHeaders(mux)))) call SecurityHeaders
 // first and Recover last).
@@ -245,7 +269,8 @@ func (r *Runner) Ready() bool { return r.ready.Load() && !r.draining.Load() }
 // Started is closed once every listener is bound and readiness is true.
 func (r *Runner) Started() <-chan struct{} { return r.started }
 
-// Addrs returns the bound listener addresses (main first) once Started is closed.
+// Addrs returns the bound listener addresses (main first, then the metrics
+// listener, then the admin listener, each only when configured) once Started is closed.
 func (r *Runner) Addrs() []string {
 	r.addrMu.Lock()
 	defer r.addrMu.Unlock()
@@ -332,15 +357,26 @@ func (r *Runner) httpComponent() Component {
 		Name:  "http",
 		Phase: PhaseHTTP,
 		Start: func(ctx context.Context) error {
-			main, extra := r.buildHandlers()
-			srv := &http.Server{
-				Handler:           main,
-				ReadHeaderTimeout: r.cfg.Server.ReadHeaderTimeout,
-				ReadTimeout:       r.cfg.Server.ReadTimeout,
-				WriteTimeout:      r.cfg.Server.WriteTimeout,
-				IdleTimeout:       r.cfg.Server.IdleTimeout,
-				BaseContext:       func(net.Listener) context.Context { return context.WithoutCancel(ctx) },
+			main, extra, adm := r.buildHandlers()
+			newServer := func(h http.Handler) *http.Server {
+				return &http.Server{
+					Handler:           h,
+					ReadHeaderTimeout: r.cfg.Server.ReadHeaderTimeout,
+					ReadTimeout:       r.cfg.Server.ReadTimeout,
+					WriteTimeout:      r.cfg.Server.WriteTimeout,
+					IdleTimeout:       r.cfg.Server.IdleTimeout,
+					BaseContext:       func(net.Listener) context.Context { return context.WithoutCancel(ctx) },
+				}
 			}
+			// A listener that cannot bind must not leave the ones already serving behind: a failed
+			// Start is never followed by Stop.
+			fail := func(err error) error {
+				for _, s := range servers {
+					_ = s.Close()
+				}
+				return err
+			}
+			srv := newServer(main)
 			servers = append(servers, srv)
 			lc := net.ListenConfig{}
 			ln, err := lc.Listen(ctx, "tcp", r.cfg.Server.Listen)
@@ -352,20 +388,30 @@ func (r *Runner) httpComponent() Component {
 			r.serve(srv, ln, tls)
 
 			if extra != nil {
-				msrv := &http.Server{
-					Handler:           extra,
-					ReadHeaderTimeout: r.cfg.Server.ReadHeaderTimeout,
-					ReadTimeout:       r.cfg.Server.ReadTimeout,
-					WriteTimeout:      r.cfg.Server.WriteTimeout,
-					IdleTimeout:       r.cfg.Server.IdleTimeout,
-				}
+				msrv := newServer(extra)
 				servers = append(servers, msrv)
 				mln, err := lc.Listen(ctx, "tcp", r.cfg.Metrics.Listen)
 				if err != nil {
-					return fmt.Errorf("listen on metrics.listen: %w", err)
+					return fail(fmt.Errorf("listen on metrics.listen: %w", err))
 				}
 				r.addAddr(mln.Addr().String())
 				r.serve(msrv, mln, false)
+			}
+			if adm != nil {
+				// The admin listener has the same timeouts, middleware and TLS settings as the main one.
+				// The pairing event stream lifts its own write deadline, so WriteTimeout does not cut it.
+				asrv := newServer(adm)
+				servers = append(servers, asrv)
+				aln, err := lc.Listen(ctx, "tcp", r.cfg.Admin.Listen)
+				if err != nil {
+					return fail(fmt.Errorf("listen on admin.listen: %w", err))
+				}
+				r.addAddr(aln.Addr().String())
+				r.addrMu.Lock()
+				r.adminAddr = aln.Addr().String()
+				r.addrMu.Unlock()
+				r.serve(asrv, aln, tls)
+				r.log.Info(fmt.Sprintf("admin: listening on %s, open %s", aln.Addr().String(), r.cfg.AdminURL()))
 			}
 			return nil
 		},
@@ -402,9 +448,10 @@ func (r *Runner) serve(srv *http.Server, ln net.Listener, useTLS bool) {
 	})
 }
 
-// buildHandlers returns the main handler and, when metrics.listen is set and
-// metrics are enabled, the handler of the separate metrics listener.
-func (r *Runner) buildHandlers() (main, metricsOnly http.Handler) {
+// buildHandlers returns the main handler, the handler of the separate metrics
+// listener (when metrics.listen is set and metrics are enabled) and the handler
+// of the separate admin listener (when admin.listen is set).
+func (r *Runner) buildHandlers() (main, metricsOnly, adminOnly http.Handler) {
 	r.mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		_, _ = io.WriteString(w, "ok\n")
@@ -422,13 +469,18 @@ func (r *Runner) buildHandlers() (main, metricsOnly http.Handler) {
 		}
 	}
 
-	var handler http.Handler = r.mux
-	r.mu.Lock()
-	for _, w := range r.wrappers {
-		handler = w(handler)
+	wrap := func(h http.Handler) http.Handler {
+		r.mu.Lock()
+		defer r.mu.Unlock()
+		for _, w := range r.wrappers {
+			h = w(h)
+		}
+		return h
 	}
-	r.mu.Unlock()
-	return handler, metricsOnly
+	if r.adminMux != nil {
+		adminOnly = wrap(r.adminMux)
+	}
+	return wrap(r.mux), metricsOnly, adminOnly
 }
 
 func (r *Runner) readyz(w http.ResponseWriter, req *http.Request) {

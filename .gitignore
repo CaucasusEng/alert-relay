@@ -47,7 +47,7 @@ Thumbs.db
 /deploy/dev-senders/grafana/provisioning/alerting/contact-points.yaml
 
 # Screenshots and browser-test output (audit.mjs, walk.mjs, seeded.mjs write PNGs here)
-/docs/webhook/ui-screenshots/
+docs/webhook/ui-screenshots/
 screenshots/
 .playwright-mcp/
 
@@ -63,3 +63,7 @@ node_modules/
 
 # Claude Code: personal settings stay local
 .claude/settings.local.json
+
+# Python caches
+__pycache__/
+*.pyc

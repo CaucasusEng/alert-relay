@@ -190,8 +190,13 @@ func (c *Config) crossProblems(dsnCheck func(string) error) []string {
 
 	// admin
 	a := c.Admin
-	if !a.CookieSecure && strings.HasPrefix(strings.ToLower(c.Server.PublicURL), "https://") {
-		add("admin.cookie_secure", "must not be false when server.public_url is https (the session cookie would travel without the Secure flag)")
+	p = append(p, c.adminListenProblems()...)
+	if !a.CookieSecure && strings.HasPrefix(strings.ToLower(c.AdminURL()), "https://") {
+		if c.AdminSeparate() {
+			add("admin.cookie_secure", "must not be false when the admin address is https (admin.public_url, or the address derived from admin.listen and server.tls; the session cookie would travel without the Secure flag)")
+		} else {
+			add("admin.cookie_secure", "must not be false when server.public_url is https (the session cookie would travel without the Secure flag)")
+		}
 	}
 	if a.Username != "" && !usernameRe.MatchString(a.Username) {
 		add("admin.username", "must be 1-64 characters from [A-Za-z0-9._@-]")
@@ -391,8 +396,21 @@ func (c *Config) Warnings() []string {
 	if !c.Admin.CookieSecure {
 		w = append(w, "admin.cookie_secure=false: the admin session cookie is sent over plain HTTP; use only for local development")
 	}
+	switch {
+	case c.AdminSeparate() && !loopbackListen(c.Admin.Listen):
+		w = append(w, "admin.listen="+c.Admin.Listen+" is not a loopback address: admin pages are reachable from other machines: put them behind a VPN or a TLS reverse proxy")
+	case c.Admin.Enabled && c.Admin.Listen == "" && !loopbackListen(c.Server.Listen):
+		w = append(w, "the admin pages share the public listener; set admin.listen=127.0.0.1:8081 to keep them private")
+	}
+	if c.Admin.Listen == "" && c.Admin.PublicURL != "" {
+		w = append(w, "admin.public_url is ignored while admin.listen is empty (the admin uses server.public_url)")
+	}
 	if c.Server.PublicURL == "" {
-		w = append(w, "server.public_url is empty: setup snippets and the CSRF origin check fall back to the request Host")
+		if c.AdminSeparate() {
+			w = append(w, "server.public_url is empty: the webhook addresses shown in the admin are derived from server.listen ("+c.WebhookBaseURL()+"); set it to the address Grafana or Alertmanager really call")
+		} else {
+			w = append(w, "server.public_url is empty: setup snippets and the CSRF origin check fall back to the request Host")
+		}
 	}
 	if c.Queue.Driver == "redis" {
 		if c.Database.Driver == "sqlite" {

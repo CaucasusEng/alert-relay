@@ -112,7 +112,7 @@ docker run --rm alert-relay:dev gen-key                         # prints the key
 
 cp deploy/.env.example deploy/.env
 # edit deploy/.env: ADMIN_PASSWORD_HASH (keep the single quotes: the hash contains "$"),
-#                   CRYPTO_KEY_K1, and optionally PUBLIC_URL, BIND_ADDR, HTTP_PORT, COOKIE_SECURE
+#                   CRYPTO_KEY_K1, and optionally PUBLIC_URL, BIND_ADDR, HTTP_PORT, ADMIN_PORT, ADMIN_PUBLIC_URL, COOKIE_SECURE
 
 make compose-up-sqlite        # one container, SQLite on the alert-relay-data volume
 make compose-up-redis         # Postgres + Redis profile (also needs REDIS_PASSWORD in deploy/.env)
@@ -121,8 +121,8 @@ make compose-down             # stop all variants; volumes are kept
 
 Notes:
 
-- The port is published on `127.0.0.1:8080` by default (`BIND_ADDR`, `HTTP_PORT`). Put a TLS-terminating reverse proxy in front for anything beyond localhost, then set `PUBLIC_URL=https://...` and `COOKIE_SECURE=true`, and add your proxy to `server.trusted_proxies` (edit the mounted config file, or add `ALERT_RELAY_SERVER__TRUSTED_PROXIES` to the service environment).
-- `COOKIE_SECURE` defaults to `false` in the Compose file so that `http://localhost` works. Browsers drop `Secure` cookies on plain HTTP, so keep it `false` only for local use.
+- **Two ports.** The webhook listener is published on `127.0.0.1:8080` by default (`BIND_ADDR`, `HTTP_PORT`); it serves only `/webhook/*`, `/healthz` and `/readyz`. The **admin** has its own listener (`admin.listen=0.0.0.0:8081` inside the container), published **on the host's loopback only**: open **http://localhost:8081** to sign in and do the first setup. To reach it from another machine use an SSH tunnel or a VPN (see [section 14.7](#147-keeping-the-admin-private)); do not publish it on the internet. Change the host port with `ADMIN_PORT`; then set `ADMIN_PUBLIC_URL` to the address you type in the browser (it feeds `admin.public_url`, which the CSRF origin check uses). Expose only the webhook port to your network, behind a TLS-terminating reverse proxy: set `PUBLIC_URL=https://...` (the webhook address), and add your proxy to `server.trusted_proxies` (edit the mounted config file, or add `ALERT_RELAY_SERVER__TRUSTED_PROXIES` to the service environment).
+- `COOKIE_SECURE` defaults to `true` in the Compose file, which works on `http://localhost`. For any other plain-HTTP admin address set it to `false` (development only); it is refused when `ADMIN_PUBLIC_URL` is https.
 - The image runs as UID 65532 on a distroless base, runs from `/` (so the default `database.path` is `/data/alert-relay.db`), declares `VOLUME /data` (mode 0700, files created 0600 by the binary), and has a `HEALTHCHECK` that runs `alert-relay healthcheck`. Keep `/data` on a volume: it also holds the WhatsApp session.
 - Start **one** of the alert-relay services (they publish the same port). Run **one replica** per WhatsApp session, and one process per SQLite file. Several replicas on one Postgres (with or without Redis) are supported for the queue; see [13.1](#131-queue-backends).
 - The Redis profile runs `redis:7-alpine` (pinned by digest) with a password, no persistence and no published port; `REDIS_PASSWORD` is a secret in `deploy/.env`.
@@ -138,12 +138,14 @@ docker pull ghcr.io/noobforal/alert-relay:1.2.3       # an exact version; 1.2 an
 docker pull ghcr.io/noobforal/alert-relay:latest      # the newest release (never a -rc)
 ```
 
-Run it with the same secrets as in [2.1](#21-prerequisites). The image needs nothing writable except the `/data` volume:
+Run it with the same secrets as in [2.1](#21-prerequisites). The image needs nothing writable except the `/data` volume. It uses two ports: `8080` receives the alert webhooks (publish it to the network your senders are on, or to localhost behind a reverse proxy) and `8081` is the admin (publish it only to `127.0.0.1` or a private network; see [14.7](#147-keeping-the-admin-private)):
 
 ```bash
 docker run -d --name alert-relay --restart unless-stopped \
   --read-only --cap-drop ALL --security-opt no-new-privileges:true \
-  -p 127.0.0.1:8080:8080 -v alert-relay-data:/data \
+  -p 8080:8080 -p 127.0.0.1:8081:8081 -v alert-relay-data:/data \
+  -e ALERT_RELAY_ADMIN__LISTEN=0.0.0.0:8081 \
+  -e ALERT_RELAY_ADMIN__PUBLIC_URL=http://localhost:8081 \
   -e ALERT_RELAY_ADMIN__USERNAME=admin \
   -e ALERT_RELAY_ADMIN__PASSWORD_HASH='<output of alert-relay hash-password>' \
   -e ALERT_RELAY_CRYPTO__ACTIVE_KEY_ID=k1 \
@@ -194,6 +196,7 @@ Run one of the two modes at a time (both listen on `127.0.0.1:8080`):
 | --- | --- | --- |
 | `make dev` | SQLite file `./data/alert-relay.dev.db`, in-process queue | `./config.dev.yaml` |
 | `make dev-full` | PostgreSQL and the Redis queue in Docker, then the service with live reload | `./config.dev.full.yaml` |
+| `make dev-private` | like `make dev`, but the admin is on its own `127.0.0.1:8081` and the webhooks on `127.0.0.1:8082` (the private-admin layout of [14.7](#147-keeping-the-admin-private)) | `./config.dev.yaml` |
 | `make dev-demo` | seeds the demo data (below) into the `make dev` database; repeatable | `./config.dev.yaml` |
 | `make dev-demo-full` | deletes and re-seeds the demo data in the PostgreSQL dev database | `./config.dev.full.yaml` |
 | `make dev-senders-up` | creates two endpoints on the running dev server and starts a real Grafana (`:3000`) and Alertmanager (`:9093`) in Docker that send to them | `deploy/docker-compose.senders.yml` |
@@ -283,7 +286,7 @@ Add a **type** (the JSON shapes of the API) as a `@typedef` in `tools/web/types/
 
 ## 3. The web admin, step by step
 
-The web admin is served on the main listener (default `:8080`). It needs JavaScript, has five tabs (**Home**, **Endpoints**, **Messages**, **WhatsApp**, **Settings**) and a **Help** link in the header, works on phones, and keeps advanced options behind an **Advanced** section that is closed by default. It is available when `admin.enabled=true` (the default). When it is off, the ingest endpoint, health checks and metrics keep working and every admin route answers 404.
+The web admin is served on the main listener (default `:8080`), or on its own private listener when `admin.listen` is set (for example `127.0.0.1:8081`; see [section 14.7](#147-keeping-the-admin-private)). It needs JavaScript, has five tabs (**Home**, **Endpoints**, **Messages**, **WhatsApp**, **Settings**) and a **Help** link in the header, works on phones, and keeps advanced options behind an **Advanced** section that is closed by default. It is available when `admin.enabled=true` (the default). When it is off, the ingest endpoint, health checks and metrics keep working and every admin route answers 404. With a separate admin listener the public listener answers 404 for every admin page and API route.
 
 ### 3.1 Sign in
 
@@ -375,7 +378,8 @@ In addition to the ranges in the table:
 
 - `database.driver=postgres` needs a parsable `database.dsn`; `sqlite` needs `database.path` and an empty `database.dsn`. Postgres-only keys (`max_conns`, `min_conns`, `conn_max_lifetime`) must stay at their defaults with SQLite, and SQLite-only keys (`path`, `sqlite.*`) with Postgres. `database.min_conns <= database.max_conns`.
 - `admin.enabled=true` requires `admin.username` (1 to 64 characters from `A-Za-z0-9._@-`) and an `admin.password_hash` that is an argon2id PHC string or a bcrypt hash (`$2a$` or `$2b$`, cost 10 or more). `admin.idle_timeout <= admin.session_ttl`. `admin.allowed_origins` items look like `https://host[:port]`.
-- The published development hash and key of `deploy/config.dev.yaml` are refused unless `server.listen` (and `metrics.listen`, if set) bind loopback addresses only. `admin.cookie_secure=false` is refused when `server.public_url` is https.
+- The published development hash and key of `deploy/config.dev.yaml` are refused unless `server.listen` (and `metrics.listen` and `admin.listen`, if set) bind loopback addresses only. `admin.cookie_secure=false` is refused when the admin address is https: `server.public_url` while the admin shares the main listener, `admin.public_url` (or the address derived from `admin.listen` and `server.tls`) when it has its own.
+- `admin.listen`, when set, is a valid host:port that differs from `server.listen` and `metrics.listen`, and needs `admin.enabled=true`. Startup warns when it is not a loopback address, and when the admin shares a non-loopback `server.listen` (set `admin.listen=127.0.0.1:8081` to keep it private).
 - `crypto.keys` needs at least one key; each is base64 (standard or URL alphabet) of exactly 32 bytes; `crypto.active_key_id` must be one of them.
 - `server.tls.cert_file` and `key_file` are set together and readable. `server.shutdown_timeout` is 5s to 5m. `server.public_url`, when set, is an absolute http(s) URL without path, query, fragment or user info. `server.trusted_proxies` items are IPs or CIDRs.
 - `metrics.listen` must differ from `server.listen`. `metrics.path` starts with `/` and must not collide with `/webhook`, `/api`, `/admin`, `/static`, `/healthz`, `/readyz`. `metrics.token`, when set, has at least 16 characters; `metrics.enabled` on the main listener (empty `metrics.listen`) requires `metrics.token`.
@@ -422,7 +426,9 @@ Types: `duration` is a Go duration string; `[]string` is a YAML list or a comma-
 | `metrics.path` | string | `"/metrics"` | starts with `/`, no `{}` or spaces; must not collide with `/webhook/`, `/api/`, `/admin`, `/healthz`, `/readyz` | `ALERT_RELAY_METRICS__PATH` | `--metrics.path` | Metrics path. |
 | `metrics.listen` | string | `""` | empty or host:port different from server.listen; required if `metrics.enabled` and no `metrics.token` | `ALERT_RELAY_METRICS__LISTEN` | `--metrics.listen` | Separate metrics listener. Empty = serve on the main listener. |
 | `metrics.token` | secret string | `""` | >= 16 chars; required when `metrics.enabled` and `metrics.listen` is empty | `ALERT_RELAY_METRICS__TOKEN` | none (secret) | If set, scrapes need `Authorization: Bearer <token>`. |
-| `admin.enabled` | bool | `true` | - | `ALERT_RELAY_ADMIN__ENABLED` | `--admin.enabled` | Serve the admin API and web UI. When false only ingest, health and metrics run. |
+| `admin.enabled` | bool | `true` | - | `ALERT_RELAY_ADMIN__ENABLED` | `--admin.enabled` | Serve the admin API and web UI. When false only ingest, health and metrics run, and no admin route is registered on any listener. |
+| `admin.listen` | string | `""` | empty, or host:port different from `server.listen` and `metrics.listen`; needs `admin.enabled=true` | `ALERT_RELAY_ADMIN__LISTEN` | `--admin.listen` | Serve the admin UI, admin API, login and WhatsApp pairing **only** on this extra listener (for example `127.0.0.1:8081`) and keep them off `server.listen`. Empty = the admin shares the main listener. With `server.tls` set, the admin listener uses the same TLS settings. A non-loopback address logs a warning. |
+| `admin.public_url` | string | `""` | empty or an absolute http(s) URL without path, query, fragment or user info | `ALERT_RELAY_ADMIN__PUBLIC_URL` | `--admin.public_url` | The address people type in the browser for the admin when `admin.listen` is set; used for the CSRF origin check and the `admin.cookie_secure` rule. Empty = derived: `http(s)://localhost:<port>` (`https` when `server.tls` is set) for a loopback or wildcard `admin.listen`, or `http(s)://<host>:<port>` for a concrete host. Set it (or add to `admin.allowed_origins`) when the admin is reached through another host name or port, such as an SSH tunnel on a different local port or a reverse proxy. Ignored while `admin.listen` is empty. |
 | `admin.username` | string | `""` | required when admin.enabled; 1-64 chars `[A-Za-z0-9._@-]` | `ALERT_RELAY_ADMIN__USERNAME` | `--admin.username` | Admin login name. |
 | `admin.password_hash` | secret string | `""` | required when admin.enabled; argon2id PHC string or bcrypt (`$2a$`/`$2b$`, cost >= 10) | `ALERT_RELAY_ADMIN__PASSWORD_HASH` | none (secret) | Create with `alert-relay hash-password`. |
 | `admin.session_ttl` | duration | `"12h"` | 5m-30d | `ALERT_RELAY_ADMIN__SESSION_TTL` | `--admin.session_ttl` | Absolute session lifetime. |
@@ -1184,7 +1190,7 @@ Other ingest limits: bodies up to `ingest.max_body_bytes` (1 MiB, else `413`); `
 - Credentials come from configuration only: `admin.username` and `admin.password_hash` (argon2id PHC string, or bcrypt `$2a$`/`$2b$` with cost 10 or more). Create the hash with `alert-relay hash-password`.
 - Login: `POST /api/v1/auth/login`. Failures are identical for every cause. Login is rate limited: `admin.login_attempts_per_min` attempts per client address (an IPv6 client counts as its /64), a hard block of the same size per username and address after failures, and soft username-wide and global failure budgets that only hold back addresses that have not logged in successfully before. See [section 14.6](#146-rate-limiting).
 - Sessions: a random token in a cookie named `__Host-ar_session` (when `admin.cookie_secure=true`, the default) or `ar_session` (when false, with a startup warning), `HttpOnly`, `SameSite=Strict`, `Path=/`; the database stores only a hash of the token. Absolute lifetime `admin.session_ttl`, idle timeout `admin.idle_timeout`.
-- **CSRF protection** for every non-`GET` request: the `X-CSRF-Token` header (from `/api/v1/auth/session` or the login response) **and** a same-origin `Origin` header matching `server.public_url`, the request `Host`, or `admin.allowed_origins`. Behind a proxy set `server.public_url` correctly (or add the browser-facing origin to `admin.allowed_origins`), otherwise actions fail with `403 forbidden_csrf`.
+- **CSRF protection** for every non-`GET` request: the `X-CSRF-Token` header (from `/api/v1/auth/session` or the login response) **and** a same-origin `Origin` header matching the admin address (`server.public_url` while the admin shares the main listener, `admin.public_url` or the derived address when it has its own listener), the request `Host` when no address is configured, or `admin.allowed_origins`. Behind a proxy set the address correctly (or add the browser-facing origin to `admin.allowed_origins`), otherwise actions fail with `403 forbidden_csrf`. With a separate admin listener the public address is **not** an accepted origin for admin actions.
 - Responses carry `Content-Security-Policy` (scripts and styles only from the service itself, no inline code), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store`, and `Strict-Transport-Security` when `server.hsts=true`. No CORS headers are ever sent.
 
 ### 14.3 Encryption at rest and key rotation
@@ -1233,6 +1239,25 @@ The policy in one sentence: **login is rate limited, requests that are unauthent
 - **Login.** `POST /api/v1/auth/login` is limited as described in section 14.2 (`admin.login_attempts_per_min`): per client address for every attempt, a hard block per username and address after failures, and soft username-wide and global failure budgets that hold back only addresses that never logged in successfully. Correct credentials from an address that logged in before are never refused. Trade-off: during a sustained distributed attack on the admin name, a first login from a brand-new address waits until the budgets refill.
 - **What the sender sees and does.** `401` for a bad credential (until the budget is spent, then `429`), `429` with `Retry-After` for the budgets above, `503` with `Retry-After` for real capacity. Alertmanager drops a notification on any `4xx` (including `429`) and retries only `5xx`; Grafana retries failed notifications at its next evaluation. Neither happens to a valid alert.
 - **Stored secrets.** The admin password is stored as an argon2id hash, never encrypted or reversible; session ids are stored hashed; endpoint secrets and bot tokens are encrypted with AES-GCM.
+
+### 14.7 Keeping the admin private
+
+The admin pages are only needed by the people who set the service up. Alert Relay has three admin modes in the same binary:
+
+| Mode | How | Where the admin is | Use it when |
+| --- | --- | --- | --- |
+| Shared (default) | `admin.listen` empty, `admin.enabled=true` | On `server.listen`, next to `/webhook/*` | Local trials, or everything already sits behind a VPN or an authenticating proxy. Startup warns when `server.listen` is not loopback. |
+| Separate port | `admin.listen=127.0.0.1:8081` | Only on that listener. The public listener (`server.listen`) serves `/webhook/*`, `/healthz`, `/readyz` (and `metrics.path` if metrics share it) and answers **404** for `/login`, `/api/v1/*`, the static assets and every admin page | Recommended for production and for the first setup |
+| Off | `admin.enabled=false` | Nowhere: no admin route is registered on any listener | The configuration is finished and nobody needs the pages |
+
+The recommended setup:
+
+1. Do the first setup privately: start with `admin.listen=127.0.0.1:8081` (Compose does this already) and open `http://localhost:8081` on the machine itself.
+2. Expose only the webhook listener to the network, behind a TLS reverse proxy; the admin port stays on the loopback.
+3. Reach the admin from your own computer through an SSH tunnel, `ssh -L 8081:127.0.0.1:8081 you@server`, then browse `http://localhost:8081` (use the same local port as `admin.public_url`, or set `admin.public_url`/`admin.allowed_origins` to the address you type), or through a VPN.
+4. Optionally turn the admin off once everything is configured: set `admin.enabled=false` and restart. With the admin off **endpoints cannot be created or changed**, so switch it on again (and restart) when you need to change something. Webhooks, delivery, health checks and metrics keep working either way; see [15.4](#154-monitoring-without-the-admin).
+
+Details: the admin listener has the same timeouts, security headers, access log and client-address handling as the main one, and uses the same TLS certificate when `server.tls` is set. The WhatsApp pairing routes and event stream live there too. The webhook addresses the admin shows always use `server.public_url` (the public port); when it is empty in separate mode they are derived from `server.listen`. In a container bind the admin to `0.0.0.0:8081` and publish the port on the host's loopback only, and set `admin.public_url` (or `admin.allowed_origins`) when the address you type differs from `http://localhost:<port>`. At startup one `INFO` line says where the admin is: `admin: listening on <addr>, open <url>`, `admin: shares the main listener` or `admin: disabled`.
 
 ---
 
@@ -1294,6 +1319,30 @@ Always available, independent of `metrics.enabled` and `admin.enabled`:
 - `GET /healthz` is liveness: `200 ok` while the process serves.
 - `GET /readyz` is readiness: `200 ok` when the database answers, migrations are done, the queue workers are alive, and the process is not shutting down; otherwise `503` with `not ready: <check>`. It never depends on Telegram or WhatsApp being reachable, so a logged-out WhatsApp does not make the service unready.
 - `alert-relay healthcheck` calls `/healthz` on `server.listen` (loopback when it binds a wildcard address) and exits 0 or 1; the Docker `HEALTHCHECK` uses it.
+
+### 15.4 Monitoring without the admin
+
+Everything an operator needs to watch the service works with the admin off or on a private port.
+
+- **Metrics on a private listener.** Set `metrics.enabled=true`, `metrics.listen=127.0.0.1:9090` (or a private interface) and, for anything that is not loopback, `metrics.token` (16+ characters, from the environment). Prometheus scrape config:
+
+  ```yaml
+  scrape_configs:
+    - job_name: alert-relay
+      authorization: { credentials: "<metrics token>" }
+      static_configs: [{ targets: ["10.0.0.5:9090"] }]
+  ```
+
+- **The metrics that matter:** `alertrelay_queue_depth{status="dead"}` (messages that gave up; alert when above 0 for a while), `alertrelay_deliveries_total` (watch the `result` label for failures), `alertrelay_webhook_requests_total` (the `status` label shows 401, 429 and 5xx), `alertrelay_whatsapp_connection_state` (1 for the current state; a `logged_out` state needs pairing again), and `alertrelay_queue_backend_up` (Redis driver; 0 means the database is polled instead).
+- **Logs.** Set `log.format=json` and read `log.output` (stdout, or a file). Messages to look for, each with `request_id` or `delivery_id` and never a message body or a secret:
+  - `"msg":"delivery dead-lettered"` (level `ERROR`, with `delivery_id`, `endpoint_id`, `provider`, `reason`, a sanitised `err`): a message that gave up. `"delivery will be retried"` (`WARN`) is a failed attempt that will be tried again.
+  - `"msg":"ingest authentication failed"` (`WARN`, with `reason`) for wrong webhook credentials, and `"msg":"admin login failed"` (`WARN`, with `remote_ip`) for the admin.
+  - Rate limits: the access log line `"msg":"http request"` with `"status":429`; the metric `alertrelay_ratelimit_rejections_total` names the scope.
+  - WhatsApp: `whatsapp disconnected, the client is reconnecting` (`WARN`), `whatsapp device was unlinked; pair again to resume sending` (`ERROR`), `whatsapp connected` (`INFO`).
+  - `"msg":"configuration warning"` at startup, and the `admin:` line described in [14.7](#147-keeping-the-admin-private).
+
+  For example: `grep '"level":"ERROR"' relay.log`, or with `jq`: `jq 'select(.msg=="delivery dead-lettered")' relay.log`.
+- **Probes.** `GET /healthz` (liveness) and `GET /readyz` (readiness) are served on the public listener whatever the admin mode, and `alert-relay healthcheck` calls `/healthz` on `server.listen`. Use them for container and orchestrator probes.
 
 ---
 
@@ -1405,7 +1454,7 @@ On `SIGINT` or `SIGTERM` the service stops accepting requests, lets running send
 ### 18.2 Common problems
 
 - **The test message fails.** Open the delivery (**See details**). `telegram 401: Unauthorized` means a wrong or revoked token; `chat not found` means a wrong chat id or the bot is not in the chat (send a message in the chat after adding the bot, then read `getUpdates`); `403` means the bot was removed or may not post. WhatsApp deliveries wait while the phone is not linked.
-- **I cannot sign in, or I am signed out immediately.** Over plain HTTP the browser discards `Secure` cookies: browsers accept `Secure` cookies on `http://localhost`; for another plain-HTTP address set `admin.cookie_secure=false` (development only), or use HTTPS. Behind a proxy `403 forbidden_csrf` means the origin does not match: set `server.public_url` to the exact URL users open, or add it to `admin.allowed_origins`.
+- **I cannot sign in, or I am signed out immediately.** Over plain HTTP the browser discards `Secure` cookies: browsers accept `Secure` cookies on `http://localhost`; for another plain-HTTP address set `admin.cookie_secure=false` (development only), or use HTTPS. Behind a proxy `403 forbidden_csrf` means the origin does not match: set `server.public_url` (admin on the main listener) or `admin.public_url` (separate admin listener) to the exact URL users open, or add it to `admin.allowed_origins`. Reaching a separate admin through an SSH tunnel on a different local port than `admin.listen` needs `admin.public_url` or `admin.allowed_origins` set to `http://localhost:<local port>`. **The admin pages answer 404:** the admin is off (`admin.enabled=false`), or it is served on `admin.listen` and not on the webhook port.
 - **The service does not start.** The error lists every configuration problem as `path: reason` (run `alert-relay config check`). Typical: missing `admin.password_hash` or `crypto.keys`; `crypto.active_key_id` not in `crypto.keys`; `secret key "k1" is referenced by stored data but not configured` (add the old key back); an unknown `ALERT_RELAY_*` variable (typo); `database.path: must be unset when database.driver=postgres`.
 - **`address already in use`.** Another process uses `server.listen`; change it or stop the other one.
 - **Messages arrive as plain text.** Telegram rejected the markup and the relay fell back once; check your template for unbalanced tags or switch the message style to `none`.

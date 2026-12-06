@@ -54,7 +54,11 @@ COPY --from=build --chown=65532:65532 /out/data /data
 # mount must be owned by UID 65532 and not be readable by others.
 WORKDIR /
 VOLUME /data
-EXPOSE 8080
+# 8080 receives the alert webhooks (server.listen); 8081 is the admin web UI and API (admin.listen).
+# Publish 8080 to the network your senders are on, and 8081 only to localhost or a private network.
+# The image does not set admin.listen itself: the Compose file sets it, and with docker run you pass
+# -e ALERT_RELAY_ADMIN__LISTEN=0.0.0.0:8081. Without it the admin shares port 8080.
+EXPOSE 8080 8081
 USER 65532:65532
 # Reads the same environment/config as `serve`, so it follows server.listen.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \

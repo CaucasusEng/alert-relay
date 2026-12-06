@@ -55,7 +55,7 @@ func digestEqual(value, wantHex string) bool {
 }
 
 // LoopbackOnly reports whether every listener (server.listen and, when set,
-// metrics.listen) binds a loopback address. The development-only commands
+// metrics.listen and admin.listen) binds a loopback address. The development-only commands
 // (dev seed, dev demo) refuse to touch a database otherwise.
 func (c *Config) LoopbackOnly() bool {
 	return c.loopbackOnly()
@@ -64,6 +64,9 @@ func (c *Config) LoopbackOnly() bool {
 // loopbackOnly reports whether every listener binds a loopback address.
 func (c *Config) loopbackOnly() bool {
 	if !loopbackListen(c.Server.Listen) {
+		return false
+	}
+	if c.Admin.Listen != "" && !loopbackListen(c.Admin.Listen) {
 		return false
 	}
 	return c.Metrics.Listen == "" || loopbackListen(c.Metrics.Listen)

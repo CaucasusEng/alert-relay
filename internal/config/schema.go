@@ -85,7 +85,11 @@ type MetricsConfig struct {
 
 // AdminConfig configures the admin API and web UI.
 type AdminConfig struct {
-	Enabled             bool           `koanf:"enabled"`
+	Enabled bool `koanf:"enabled"`
+	// Listen is an optional host:port for a separate admin listener. Empty keeps the admin on server.listen.
+	Listen string `koanf:"listen"`
+	// PublicURL is the address people type in the browser for the admin when it has its own listener.
+	PublicURL           string         `koanf:"public_url"`
 	Username            string         `koanf:"username"`
 	PasswordHash        secrets.Secret `koanf:"password_hash"`
 	SessionTTL          time.Duration  `koanf:"session_ttl" validate:"min=5m,max=720h"`
