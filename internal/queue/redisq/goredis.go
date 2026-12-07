@@ -141,7 +141,12 @@ func (g *GoRedis) Ping(ctx context.Context) error {
 }
 
 // Close implements Client.
-func (g *GoRedis) Close() error { return g.rdb.Close() }
+func (g *GoRedis) Close() error {
+	if err := g.rdb.Close(); err != nil {
+		return fmt.Errorf("redisq: close client: %w", err)
+	}
+	return nil
+}
 
 func zs(members []Member) []redis.Z {
 	out := make([]redis.Z, len(members))

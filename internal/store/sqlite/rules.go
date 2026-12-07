@@ -64,7 +64,7 @@ func (r ruleRepo) List(ctx context.Context, endpointID string) ([]domain.Rule, e
 	if err != nil {
 		return nil, fmt.Errorf("sqlite: list rules: %w", err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var out []domain.Rule
 	for rows.Next() {
 		ru, err := scanRule(rows)
@@ -105,16 +105,16 @@ func (r ruleRepo) Create(ctx context.Context, ru domain.Rule) error {
 	}
 	err = r.s.withTx(ctx, func(tx *sql.Tx) error {
 		if ru.Position < 0 {
-			if err := tx.QueryRowContext(ctx,
+			if txErr := tx.QueryRowContext(ctx,
 				`SELECT COALESCE(MAX(position), -1) + 1 FROM rules WHERE endpoint_id = ?`, ru.EndpointID).
-				Scan(&ru.Position); err != nil {
-				return err
+				Scan(&ru.Position); txErr != nil {
+				return fmt.Errorf("next rule position: %w", txErr)
 			}
 		}
-		_, err := tx.ExecContext(ctx, `INSERT INTO rules (`+ruleCols+`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+		_, txErr := tx.ExecContext(ctx, `INSERT INTO rules (`+ruleCols+`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
 			ru.ID, ru.EndpointID, ru.Position, ru.Name, b2i(ru.Enabled), spec, action, ru.Template, override,
 			b2i(ru.Continue), ms(ru.MuteUntil), ms(ru.CreatedAt), ms(ru.UpdatedAt))
-		return mapErr(err, store.ErrNotFound)
+		return mapErr(txErr, store.ErrNotFound)
 	})
 	if err != nil {
 		return fmt.Errorf("sqlite: create rule: %w", err)
@@ -136,7 +136,7 @@ func (r ruleRepo) Update(ctx context.Context, ru domain.Rule) error {
  template = ?, destination_override = ?, continue_matching = ?, mute_until = ?, updated_at = ? WHERE id = ?`,
 		ru.Name, b2i(ru.Enabled), spec, action, ru.Template, override, b2i(ru.Continue), ms(ru.MuteUntil),
 		ms(ru.UpdatedAt), ru.ID)
-	if err := mustAffect(res, err, store.ErrConflict); err != nil {
+	if err = mustAffect(res, err, store.ErrConflict); err != nil {
 		return fmt.Errorf("sqlite: update rule: %w", err)
 	}
 	return nil
@@ -144,7 +144,7 @@ func (r ruleRepo) Update(ctx context.Context, ru domain.Rule) error {
 
 func (r ruleRepo) Delete(ctx context.Context, id string) error {
 	res, err := r.s.wdb.ExecContext(ctx, `DELETE FROM rules WHERE id = ?`, id)
-	if err := mustAffect(res, err, store.ErrConflict); err != nil {
+	if err = mustAffect(res, err, store.ErrConflict); err != nil {
 		return fmt.Errorf("sqlite: delete rule: %w", err)
 	}
 	return nil
@@ -169,7 +169,7 @@ func (r ruleRepo) Reorder(ctx context.Context, endpointID string, orderedIDs []s
 			if _, err := tx.ExecContext(ctx,
 				`UPDATE rules SET position = ?, updated_at = ? WHERE id = ? AND endpoint_id = ?`,
 				i, now, id, endpointID); err != nil {
-				return err
+				return fmt.Errorf("update rule position: %w", err)
 			}
 		}
 		return nil

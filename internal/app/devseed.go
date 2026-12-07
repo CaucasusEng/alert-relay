@@ -72,7 +72,7 @@ func DevSeed(ctx context.Context, cfg *config.Config, opts DevSeedOptions) (DevS
 	if err != nil {
 		return DevSeedResult{}, fmt.Errorf("encode destination: %w", err)
 	}
-	if _, err := telegram.ParseConfig(dest); err != nil {
+	if _, err = telegram.ParseConfig(dest); err != nil {
 		return DevSeedResult{}, fmt.Errorf("chat id: %w", err)
 	}
 
@@ -86,7 +86,7 @@ func DevSeed(ctx context.Context, cfg *config.Config, opts DevSeedOptions) (DevS
 		return DevSeedResult{}, err
 	}
 	defer func() { _ = st.Close() }() //nolint:contextcheck // Close uses its own bounded context
-	if err := st.Migrate(ctx); err != nil {
+	if err = st.Migrate(ctx); err != nil {
 		return DevSeedResult{}, err
 	}
 
@@ -101,12 +101,12 @@ func DevSeed(ctx context.Context, cfg *config.Config, opts DevSeedOptions) (DevS
 		Config: json.RawMessage(`{}`), Secret: domain.EncryptedSecret{KeyID: keyID, Blob: blob},
 		Hint: hint(opts.BotToken.Reveal()), CreatedAt: now, UpdatedAt: now,
 	}
-	if err := st.Connections().Create(ctx, conn); err != nil {
+	if err = st.Connections().Create(ctx, conn); err != nil {
 		return DevSeedResult{}, seedError("create connection", err)
 	}
 
 	var idb [16]byte
-	if _, err := rand.Read(idb[:]); err != nil {
+	if _, err = rand.Read(idb[:]); err != nil {
 		return DevSeedResult{}, fmt.Errorf("generate endpoint id: %w", err)
 	}
 	epID := hex.EncodeToString(idb[:])
@@ -116,12 +116,12 @@ func DevSeed(ctx context.Context, cfg *config.Config, opts DevSeedOptions) (DevS
 		Destination: dest, Enabled: true, Auth: domain.EndpointAuth{Mode: domain.AuthBearer},
 		CreatedAt: now, UpdatedAt: now,
 	}
-	if err := st.Endpoints().Create(ctx, ep); err != nil {
+	if err = st.Endpoints().Create(ctx, ep); err != nil {
 		return DevSeedResult{}, seedError("create endpoint", err)
 	}
 
 	var sb [32]byte
-	if _, err := rand.Read(sb[:]); err != nil {
+	if _, err = rand.Read(sb[:]); err != nil {
 		return DevSeedResult{}, fmt.Errorf("generate secret: %w", err)
 	}
 	secret := base64.RawURLEncoding.EncodeToString(sb[:])

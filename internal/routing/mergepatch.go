@@ -67,7 +67,7 @@ func decodeJSON(raw json.RawMessage) (any, error) {
 	dec.UseNumber()
 	var v any
 	if err := dec.Decode(&v); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("decode JSON: %w", err)
 	}
 	if dec.More() {
 		return nil, errors.New("trailing data after the JSON value")
@@ -81,7 +81,7 @@ func encodeJSON(v any) (json.RawMessage, error) {
 	enc := json.NewEncoder(&buf)
 	enc.SetEscapeHTML(false)
 	if err := enc.Encode(v); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("encode JSON: %w", err)
 	}
 	return json.RawMessage(bytes.TrimRight(buf.Bytes(), "\n")), nil
 }

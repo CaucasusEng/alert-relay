@@ -109,7 +109,7 @@ func (r connectionRepo) Update(ctx context.Context, c domain.Connection) error {
 	}
 	tag, err := r.s.pool.Exec(ctx, `UPDATE connections SET name = $1, config = $2, updated_at = $3 WHERE id = $4`,
 		c.Name, cfg, ms(c.UpdatedAt), c.ID)
-	if err := mustAffect(tag, err, store.ErrConflict); err != nil {
+	if err = mustAffect(tag, err, store.ErrConflict); err != nil {
 		return fmt.Errorf("postgres: update connection: %w", err)
 	}
 	return nil
@@ -123,7 +123,7 @@ func (r connectionRepo) SetSecret(ctx context.Context, id string, enc domain.Enc
 	tag, err := r.s.pool.Exec(ctx,
 		`UPDATE connections SET secret_blob = $1, secret_key_id = $2, secret_hint = $3, updated_at = $4 WHERE id = $5`,
 		blob, keyID, hint, ms(r.s.now()), id)
-	if err := mustAffect(tag, err, store.ErrConflict); err != nil {
+	if err = mustAffect(tag, err, store.ErrConflict); err != nil {
 		return fmt.Errorf("postgres: set connection secret: %w", err)
 	}
 	return nil
@@ -133,7 +133,7 @@ func (r connectionRepo) SetSecret(ctx context.Context, id string, enc domain.Enc
 // (ON DELETE RESTRICT).
 func (r connectionRepo) Delete(ctx context.Context, id string) error {
 	tag, err := r.s.pool.Exec(ctx, `DELETE FROM connections WHERE id = $1`, id)
-	if err := mustAffect(tag, err, store.ErrConflict); err != nil {
+	if err = mustAffect(tag, err, store.ErrConflict); err != nil {
 		return fmt.Errorf("postgres: delete connection: %w", err)
 	}
 	return nil

@@ -57,17 +57,17 @@ func runFmt(args []string) error {
 	check := fs.Bool("check", false, "report templates that need formatting and exit 1, change nothing")
 	dir := fs.String("dir", filepath.Join(webDir, "templates"), "template directory")
 	if err := fs.Parse(args); err != nil {
-		return err
+		return fmt.Errorf("parse flags: %w", err)
 	}
 	files, err := filepath.Glob(filepath.Join(*dir, "*.html"))
 	if err != nil {
-		return err
+		return fmt.Errorf("list templates: %w", err)
 	}
 	var dirty []string
 	for _, f := range files {
 		b, err := os.ReadFile(f) // #nosec G304 -- f comes from walking the repository's own static directory
 		if err != nil {
-			return err
+			return fmt.Errorf("read %s: %w", f, err)
 		}
 		want := webfmt.Normalize(string(b))
 		if want == string(b) {
@@ -76,7 +76,7 @@ func runFmt(args []string) error {
 		dirty = append(dirty, f)
 		if !*check {
 			if err := os.WriteFile(f, []byte(want), 0o644); err != nil { // #nosec G306 G703 -- a source file in the repository, not a secret; the path comes from our own directory walk
-				return err
+				return fmt.Errorf("write %s: %w", f, err)
 			}
 		}
 	}
@@ -91,14 +91,14 @@ func runDist(args []string) error {
 	flags := flag.NewFlagSet("dist", flag.ContinueOnError)
 	out := flags.String("out", filepath.Join(webDir, "dist"), "output directory")
 	if err := flags.Parse(args); err != nil {
-		return err
+		return fmt.Errorf("parse flags: %w", err)
 	}
 	if err := removeAll(*out); err != nil {
 		return err
 	}
 	staticOut := filepath.Join(*out, "static")
 	if err := os.MkdirAll(staticOut, 0o755); err != nil { // #nosec G301 -- build output, not a secret
-		return err
+		return fmt.Errorf("create %s: %w", staticOut, err)
 	}
 	staticIn := filepath.Join(webDir, "static")
 	cmd := exec.CommandContext(context.Background(), "go", "run", "github.com/tdewolff/minify/v2/cmd/minify@"+minifyVersion, "-r", "-o", staticOut+string(filepath.Separator), staticIn+string(filepath.Separator)) // #nosec G204 -- fixed arguments and a pinned tool version, no user input
@@ -109,37 +109,37 @@ func runDist(args []string) error {
 	// Every source file must have come out, and every JS file must still parse.
 	ins, err := os.ReadDir(staticIn)
 	if err != nil {
-		return err
+		return fmt.Errorf("read %s: %w", staticIn, err)
 	}
 	for _, e := range ins {
 		if e.IsDir() {
 			continue
 		}
 		dst := filepath.Join(staticOut, e.Name())
-		if fi, err := os.Stat(dst); err != nil || fi.Size() == 0 {
+		if fi, statErr := os.Stat(dst); statErr != nil || fi.Size() == 0 {
 			return fmt.Errorf("minify did not write %s", dst)
 		}
 		if strings.HasSuffix(e.Name(), ".js") {
-			if err := nodeCheck(dst); err != nil {
+			if err = nodeCheck(dst); err != nil {
 				return err
 			}
 		}
 	}
 	tplOut := filepath.Join(*out, "templates")
-	if err := os.MkdirAll(tplOut, 0o755); err != nil { // #nosec G301 -- build output, not a secret
-		return err
+	if err = os.MkdirAll(tplOut, 0o755); err != nil { // #nosec G301 -- build output, not a secret
+		return fmt.Errorf("create %s: %w", tplOut, err)
 	}
 	tplFiles, err := fs.Glob(os.DirFS(filepath.Join(webDir, "templates")), "*.html")
 	if err != nil {
-		return err
+		return fmt.Errorf("list templates: %w", err)
 	}
 	for _, name := range tplFiles {
 		b, err := os.ReadFile(filepath.Join(webDir, "templates", name)) // #nosec G304 -- name comes from the repository's own template directory
 		if err != nil {
-			return err
+			return fmt.Errorf("read template %s: %w", name, err)
 		}
 		if err := os.WriteFile(filepath.Join(tplOut, name), []byte(string(b)), 0o644); err != nil { // #nosec G306 G703 -- build output, not a secret; the name comes from our own template directory
-			return err
+			return fmt.Errorf("write template %s: %w", name, err)
 		}
 	}
 	return report(staticIn, staticOut)
@@ -155,7 +155,7 @@ func removeAll(dir string) error {
 		}
 		time.Sleep(300 * time.Millisecond)
 	}
-	return err
+	return fmt.Errorf("remove %s: %w", dir, err)
 }
 
 // nodeCheck runs `node --check` on a minified script when Node is installed; without Node the
@@ -176,7 +176,7 @@ func report(in, out string) error {
 	var a, b int64
 	ents, err := os.ReadDir(in)
 	if err != nil {
-		return err
+		return fmt.Errorf("read %s: %w", in, err)
 	}
 	for _, e := range ents {
 		if e.IsDir() {
@@ -184,7 +184,7 @@ func report(in, out string) error {
 		}
 		fi, err := e.Info()
 		if err != nil {
-			return err
+			return fmt.Errorf("stat %s: %w", e.Name(), err)
 		}
 		a += fi.Size()
 		if fo, err := os.Stat(filepath.Join(out, e.Name())); err == nil {

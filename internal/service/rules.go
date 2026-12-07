@@ -136,7 +136,7 @@ func (s *Service) CreateRule(ctx context.Context, endpointID string, in RuleInpu
 		return RuleView{}, verr
 	}
 	r.ID, r.EndpointID, r.Position, r.CreatedAt, r.UpdatedAt = domain.NewID(), endpointID, -1, now, now
-	if err := s.d.Store.Rules().Create(ctx, r); err != nil {
+	if err = s.d.Store.Rules().Create(ctx, r); err != nil {
 		if errors.Is(err, store.ErrNotFound) {
 			return RuleView{}, NotFound("endpoint")
 		}

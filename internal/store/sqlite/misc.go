@@ -171,7 +171,7 @@ func (r sessionRepo) Get(ctx context.Context, idHash string, now time.Time) (dom
 func (r sessionRepo) Touch(ctx context.Context, idHash string, lastSeen, newExpiry time.Time) error {
 	res, err := r.s.wdb.ExecContext(ctx, `UPDATE admin_sessions SET last_seen_at = ?, expires_at = ? WHERE id_hash = ?`,
 		ms(lastSeen), ms(newExpiry), idHash)
-	if err := mustAffect(res, err, store.ErrConflict); err != nil {
+	if err = mustAffect(res, err, store.ErrConflict); err != nil {
 		return fmt.Errorf("sqlite: touch admin session: %w", err)
 	}
 	return nil

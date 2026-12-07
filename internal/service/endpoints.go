@@ -281,13 +281,13 @@ func (s *Service) CreateEndpoint(ctx context.Context, in EndpointCreate, baseURL
 	if err != nil {
 		return EndpointView{}, "", Internal(err)
 	}
-	if err := s.d.Store.Endpoints().Create(ctx, ep); err != nil {
+	if err = s.d.Store.Endpoints().Create(ctx, ep); err != nil {
 		if errors.Is(err, store.ErrConflict) {
 			return EndpointView{}, "", Conflict("an endpoint with this name already exists", map[string]string{"name": "already exists"})
 		}
 		return EndpointView{}, "", Unavailable(err)
 	}
-	if err := s.d.Store.Secrets().Rotate(ctx, row, time.Time{}); err != nil {
+	if err = s.d.Store.Secrets().Rotate(ctx, row, time.Time{}); err != nil {
 		// An endpoint must not be left without a usable secret.
 		if derr := s.d.Store.Endpoints().Delete(context.WithoutCancel(ctx), ep.ID); derr != nil {
 			s.log.Error("cleanup after failed secret insert", "endpoint_id", ep.ID, "err", derr)
@@ -388,7 +388,7 @@ func (s *Service) PatchEndpoint(ctx context.Context, id string, p EndpointPatch,
 	}
 	ep.Tags, _ = tags.Validate(ep.Tags) // lower-cased, canonical; validated above
 	ep.UpdatedAt = s.now()
-	if err := s.d.Store.Endpoints().Update(ctx, ep); err != nil {
+	if err = s.d.Store.Endpoints().Update(ctx, ep); err != nil {
 		switch {
 		case errors.Is(err, store.ErrNotFound):
 			return EndpointView{}, NotFound("endpoint")

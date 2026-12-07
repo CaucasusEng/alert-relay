@@ -41,7 +41,7 @@ func (r secretRepo) Active(ctx context.Context, endpointID string, now time.Time
 	if err != nil {
 		return nil, fmt.Errorf("sqlite: list active secrets: %w", err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var out []domain.EndpointSecret
 	for rows.Next() {
 		es, err := scanEndpointSecret(rows)
@@ -71,11 +71,11 @@ func (r secretRepo) Rotate(ctx context.Context, newPrimary domain.EndpointSecret
 	err := r.s.withTx(ctx, func(tx *sql.Tx) error {
 		if _, err := tx.ExecContext(ctx, `DELETE FROM endpoint_secrets WHERE endpoint_id = ? AND label = 'previous'`,
 			newPrimary.EndpointID); err != nil {
-			return err
+			return fmt.Errorf("delete previous secret: %w", err)
 		}
 		if _, err := tx.ExecContext(ctx, `UPDATE endpoint_secrets SET label = 'previous', expires_at = ?
  WHERE endpoint_id = ? AND label = 'primary'`, ms(previousExpiresAt), newPrimary.EndpointID); err != nil {
-			return err
+			return fmt.Errorf("demote primary secret: %w", err)
 		}
 		_, err := tx.ExecContext(ctx, `INSERT INTO endpoint_secrets (`+endpointKeyCols+`) VALUES (?,?,?,?,?,?,?,?)`,
 			newPrimary.ID, newPrimary.EndpointID, labelPrimary, newPrimary.Enc.Blob, newPrimary.Enc.KeyID,

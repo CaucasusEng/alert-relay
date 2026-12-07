@@ -8,6 +8,7 @@ import (
 // Dialect is the markup dialect of a rendered message.
 type Dialect string
 
+// The message markup dialects.
 const (
 	DialectPlain        Dialect = "plain"
 	DialectTelegramHTML Dialect = "telegram_html"
@@ -21,6 +22,7 @@ const (
 // muted, suppressed, cancelled.
 type DeliveryStatus string
 
+// The delivery states.
 const (
 	DeliveryPending    DeliveryStatus = "pending"
 	DeliveryLeased     DeliveryStatus = "leased"
@@ -74,6 +76,7 @@ type Delivery struct {
 // AttemptOutcome classifies one send attempt.
 type AttemptOutcome string
 
+// The send attempt outcomes.
 const (
 	AttemptOK          AttemptOutcome = "ok"
 	AttemptRetry       AttemptOutcome = "retry"        // counted failure, rescheduled
@@ -101,6 +104,7 @@ type Attempt struct {
 // RequestOutcome is the final disposition of an ingest request.
 type RequestOutcome string
 
+// The ingest request outcomes.
 const (
 	RequestAccepted     RequestOutcome = "accepted"
 	RequestDuplicate    RequestOutcome = "duplicate"
@@ -144,6 +148,7 @@ type RequestLog struct {
 // WhatsAppState is the connection state machine value (section 11).
 type WhatsAppState string
 
+// The WhatsApp connection states.
 const (
 	WADisconnected WhatsAppState = "disconnected"
 	WAPairing      WhatsAppState = "pairing"

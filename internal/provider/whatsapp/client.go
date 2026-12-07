@@ -2,6 +2,7 @@ package whatsapp
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"go.mau.fi/whatsmeow"
@@ -61,22 +62,37 @@ func newRealClient(dev *store.Device, log waLog.Logger) waClient {
 	return &realClient{cli: cli}
 }
 
-func (c *realClient) Connect() error    { return c.cli.Connect() }
+func (c *realClient) Connect() error {
+	if err := c.cli.Connect(); err != nil {
+		return fmt.Errorf("whatsapp: connect: %w", err)
+	}
+	return nil
+}
+
 func (c *realClient) Disconnect()       { c.cli.Disconnect() }
 func (c *realClient) IsConnected() bool { return c.cli.IsConnected() }
 func (c *realClient) IsLoggedIn() bool  { return c.cli.IsLoggedIn() }
 
-func (c *realClient) Logout(ctx context.Context) error { return c.cli.Logout(ctx) }
+func (c *realClient) Logout(ctx context.Context) error {
+	if err := c.cli.Logout(ctx); err != nil {
+		return fmt.Errorf("whatsapp: log out: %w", err)
+	}
+	return nil
+}
 
 func (c *realClient) GetQRChannel(ctx context.Context) (<-chan whatsmeow.QRChannelItem, error) {
-	return c.cli.GetQRChannel(ctx)
+	ch, err := c.cli.GetQRChannel(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("whatsapp: open pairing QR channel: %w", err)
+	}
+	return ch, nil
 }
 
 func (c *realClient) SendMessage(ctx context.Context, to types.JID, text string, timeout time.Duration) (string, error) {
 	resp, err := c.cli.SendMessage(ctx, to, &waE2E.Message{Conversation: new(text)},
 		whatsmeow.SendRequestExtra{Timeout: timeout})
 	if err != nil {
-		return "", err
+		return "", fmt.Errorf("whatsapp: send message: %w", err)
 	}
 	return resp.ID, nil
 }
@@ -101,15 +117,28 @@ func (c *realClient) Identity() Identity {
 	return Identity{PushName: c.cli.Store.PushName, Platform: c.cli.Store.Platform}
 }
 
-func (c *realClient) DeleteStore(ctx context.Context) error { return c.cli.Store.Delete(ctx) }
+func (c *realClient) DeleteStore(ctx context.Context) error {
+	if err := c.cli.Store.Delete(ctx); err != nil {
+		return fmt.Errorf("whatsapp: delete device store: %w", err)
+	}
+	return nil
+}
 
 func (c *realClient) JoinedGroups(ctx context.Context) ([]*types.GroupInfo, error) {
-	return c.cli.GetJoinedGroups(ctx)
+	groups, err := c.cli.GetJoinedGroups(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("whatsapp: list joined groups: %w", err)
+	}
+	return groups, nil
 }
 
 func (c *realClient) KnownContacts(ctx context.Context) (map[types.JID]types.ContactInfo, error) {
 	if c.cli.Store == nil || c.cli.Store.Contacts == nil {
 		return nil, nil
 	}
-	return c.cli.Store.Contacts.GetAllContacts(ctx)
+	contacts, err := c.cli.Store.Contacts.GetAllContacts(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("whatsapp: list contacts: %w", err)
+	}
+	return contacts, nil
 }

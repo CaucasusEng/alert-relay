@@ -142,7 +142,7 @@ func withConfig(name string, args []string, stdout io.Writer, fn func(*config.Co
 		add(fs)
 	}
 	if err := fs.Parse(args); err != nil {
-		return err
+		return fmt.Errorf("parse flags: %w", err)
 	}
 	if *showVersion {
 		_, _ = fmt.Fprintln(stdout, "alert-relay", version)

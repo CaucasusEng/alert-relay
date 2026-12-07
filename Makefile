@@ -33,7 +33,15 @@ GOLANGCI_LINT_VERSION := 2.14.0
 GOVULNCHECK_VERSION   := v1.8.0
 GOSEC_VERSION         := v2.30.0
 
-.PHONY: help build assets run web-tools web-tools-check lint-web lint-web-selftest fix-web fmt-web fmt-web-check dev-config dev-config-full dev dev-private dev-seed dev-demo dev-demo-reset dev-senders-up dev-senders-alerts dev-senders-down dev-docker-check dev-infra-up dev-infra-down dev-infra-reset dev-full dev-demo-full fix test test-pg test-race fuzz lint vuln sec fmt fmt-check \
+# Extra Go linters (lint-extra): staticcheck, nilaway, errcheck, shadow, wrapcheck, deadcode and revive,
+# pinned as `tool` lines in tools/go/go.mod (its own module, so the app's go.mod stays clean) and run with
+# `go tool -modfile`. Upgrade one with: cd tools/go && go get -tool <module>@<version> && go mod tidy
+GO_TOOL     := go tool -modfile=tools/go/go.mod
+# The packages lint-extra checks: everything except the test-only helper packages (testutil, storetest,
+# sourcetest, queuetest, webtest, test/...). _test.go files are skipped by each tool's own test flag.
+LINT_PKGS    = $(shell go list ./... | grep -vE '/(testutil|[a-z]+test)(/|$$)|/alert-relay/test/')
+
+.PHONY: help build assets run web-tools web-tools-check lint-web lint-web-selftest fix-web fmt-web fmt-web-check dev-config dev-config-full dev dev-private dev-seed dev-demo dev-demo-reset dev-senders-up dev-senders-alerts dev-senders-down dev-docker-check dev-infra-up dev-infra-down dev-infra-reset dev-full dev-demo-full fix test test-pg test-race fuzz lint lint-extra lint-staticcheck lint-nilaway lint-errcheck lint-shadow lint-wrapcheck lint-deadcode lint-revive vuln sec fmt fmt-check \
         tidy tidy-check sync-samples golden-update docs-check check \
         docker-build docker-lint docker-smoke compose-up compose-up-sqlite compose-up-redis compose-down tools clean
 
@@ -210,6 +218,36 @@ fuzz: ## Run every Fuzz* target for FUZZTIME (default 20s each)
 
 lint: lint-web ## golangci-lint run, and lint-web
 	golangci-lint run
+
+lint-extra: ## Run the extra Go linters (staticcheck, nilaway, errcheck, shadow, wrapcheck, deadcode, revive) on non-test code; runs all, fails if any fails
+	@rc=0; for t in staticcheck nilaway errcheck shadow wrapcheck deadcode revive; do \
+	  echo "== $$t"; $(MAKE) --no-print-directory lint-$$t || rc=1; \
+	done; exit $$rc
+
+lint-staticcheck: ## staticcheck on non-test code
+	$(GO_TOOL) staticcheck -tests=false $(LINT_PKGS)
+
+lint-nilaway: ## nilaway (possible nil dereferences) on non-test code, findings in this module only
+	$(GO_TOOL) nilaway -test=false -include-pkgs=$(MODULE) $(LINT_PKGS)
+
+lint-errcheck: ## errcheck (unchecked errors) on non-test code
+	$(GO_TOOL) errcheck -ignoretests $(LINT_PKGS)
+
+lint-shadow: ## shadow (shadowed variables) on non-test code
+	$(GO_TOOL) shadow -test=false $(LINT_PKGS)
+
+lint-wrapcheck: ## wrapcheck (errors from other packages returned without wrapping) on non-test code
+	$(GO_TOOL) wrapcheck -test=false $(LINT_PKGS)
+
+# deadcode always exits 0, so any output fails the target. -test counts tests as callers, so code used
+# only by tests is not reported as dead, and the test-only helper packages are left out of the report.
+lint-deadcode: ## deadcode (functions unreachable from main or tests), test helper packages excluded
+	@out=$$($(GO_TOOL) deadcode -test ./...) || exit $$?; \
+	out=$$(printf '%s\n' "$$out" | grep -vE '^(internal[\\/](testutil|[a-z/\\]*[a-z]+test)[\\/]|test[\\/])' || true); \
+	if [ -n "$$out" ]; then echo "$$out"; exit 1; fi
+
+lint-revive: ## revive with tools/go/revive.toml (same rules as .golangci.yml) on non-test code
+	$(GO_TOOL) revive -config tools/go/revive.toml $(LINT_PKGS)
 
 vuln: ## govulncheck ./...
 	govulncheck ./...

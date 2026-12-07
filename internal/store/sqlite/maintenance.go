@@ -51,10 +51,10 @@ func (m maintenanceRepo) Purge(ctx context.Context, p store.PurgeParams) (store.
 		for _, st := range steps {
 			r, err := tx.ExecContext(ctx, st.q, st.arg...)
 			if err != nil {
-				return err
+				return fmt.Errorf("purge: %w", err)
 			}
 			if *st.dst, err = r.RowsAffected(); err != nil {
-				return err
+				return fmt.Errorf("purge rows affected: %w", err)
 			}
 		}
 		return nil
@@ -120,7 +120,7 @@ func (m maintenanceRepo) UpdateSecret(ctx context.Context, ref store.SecretRef, 
 		return fmt.Errorf("store: unknown secret kind %q", ref.Kind)
 	}
 	res, err := m.s.wdb.ExecContext(ctx, q, enc.Blob, enc.KeyID, ref.ID)
-	if err := mustAffect(res, err, store.ErrConflict); err != nil {
+	if err = mustAffect(res, err, store.ErrConflict); err != nil {
 		return fmt.Errorf("sqlite: update secret: %w", err)
 	}
 	return nil
@@ -133,7 +133,7 @@ func (m maintenanceRepo) KeyIDsInUse(ctx context.Context) ([]string, error) {
 	if err != nil {
 		return nil, fmt.Errorf("sqlite: list key ids: %w", err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var ids []string
 	for rows.Next() {
 		var id string

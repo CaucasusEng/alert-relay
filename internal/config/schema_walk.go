@@ -23,28 +23,6 @@ const (
 	kindSecretMap // map[string]secrets.Secret: file/env only, no flag
 )
 
-func (k fieldKind) String() string {
-	switch k {
-	case kindString:
-		return "string"
-	case kindBool:
-		return "bool"
-	case kindInt:
-		return "int"
-	case kindFloat:
-		return "float"
-	case kindDuration:
-		return "duration"
-	case kindStringSlice:
-		return "[]string"
-	case kindSecret:
-		return "secret string"
-	case kindSecretMap:
-		return "map[string]secret"
-	}
-	return "unknown"
-}
-
 // secretBearing reports whether the kind carries a secret (no flag, redacted).
 func (k fieldKind) secretBearing() bool { return k == kindSecret || k == kindSecretMap }
 

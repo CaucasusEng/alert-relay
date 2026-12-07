@@ -212,7 +212,7 @@ func (p *Provider) pendingChats(ctx context.Context, token string) (_ []provider
 	}
 	out := make([]provider.DestinationInfo, 0, len(order))
 	for _, v := range order {
-		if st := state[v]; !st.removed {
+		if st, ok := state[v]; ok && !st.removed {
 			out = append(out, st.info)
 		}
 	}

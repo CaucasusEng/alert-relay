@@ -55,7 +55,7 @@ func (m maintenanceRepo) Purge(ctx context.Context, p store.PurgeParams) (store.
 		for _, st := range steps {
 			tag, err := tx.Exec(ctx, st.q, st.arg...)
 			if err != nil {
-				return err
+				return fmt.Errorf("purge: %w", err)
 			}
 			*st.dst = tag.RowsAffected()
 		}
@@ -115,7 +115,7 @@ func (m maintenanceRepo) UpdateSecret(ctx context.Context, ref store.SecretRef, 
 		return fmt.Errorf("store: unknown secret kind %q", ref.Kind)
 	}
 	tag, err := m.s.pool.Exec(ctx, q, enc.Blob, enc.KeyID, ref.ID)
-	if err := mustAffect(tag, err, store.ErrConflict); err != nil {
+	if err = mustAffect(tag, err, store.ErrConflict); err != nil {
 		return fmt.Errorf("postgres: update secret: %w", err)
 	}
 	return nil

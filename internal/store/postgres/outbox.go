@@ -268,7 +268,7 @@ func (r outboxRepo) Settle(ctx context.Context, s store.Settlement) error {
 	err := r.s.withTx(ctx, func(tx pgx.Tx) error {
 		tag, err := tx.Exec(ctx, q, args...)
 		if err != nil {
-			return err
+			return fmt.Errorf("update delivery: %w", err)
 		}
 		if tag.RowsAffected() == 0 {
 			return store.ErrLeaseLost
@@ -293,7 +293,10 @@ func (r outboxRepo) Settle(ctx context.Context, s store.Settlement) error {
  $4, $5, $6, $7, $8, $9, $10)`,
 			a.ID, s.DeliveryID, attemptNo, ms(a.StartedAt), a.Duration.Milliseconds(), string(a.Outcome),
 			a.ErrorKind, a.Error, a.ProviderCode, a.HTTPStatus)
-		return err
+		if err != nil {
+			return fmt.Errorf("record attempt: %w", err)
+		}
+		return nil
 	})
 	if err != nil {
 		if errors.Is(err, store.ErrLeaseLost) {
@@ -419,7 +422,7 @@ func (r outboxRepo) transition(ctx context.Context, id, q string, args ...any) e
 	return r.s.withTx(ctx, func(tx pgx.Tx) error {
 		tag, err := tx.Exec(ctx, q, args...)
 		if err != nil {
-			return err
+			return fmt.Errorf("update delivery: %w", err)
 		}
 		if tag.RowsAffected() > 0 {
 			return nil
@@ -430,7 +433,7 @@ func (r outboxRepo) transition(ctx context.Context, id, q string, args ...any) e
 			return store.ErrNotFound
 		}
 		if err != nil {
-			return err
+			return fmt.Errorf("look up delivery: %w", err)
 		}
 		return fmt.Errorf("%w: delivery is in a state that does not allow this transition", store.ErrConflict)
 	})

@@ -18,6 +18,7 @@ Go 1.27 service that receives Grafana and Prometheus Alertmanager webhooks, rend
 | Test everything (SQLite; Postgres tests skip without Docker) | `make test` |
 | Fix formatting and auto-fixable lint (Go and web) | `make fix` |
 | Lint Go and web | `make lint` |
+| Extra Go linters on non-test code (staticcheck, nilaway, errcheck, shadow, wrapcheck, deadcode, revive; pinned in `tools/go/go.mod`) | `make lint-extra`, or one: `make lint-nilaway` |
 | Lint or format only the web JS/CSS | `make lint-web`, `make fix-web`, `make fmt-web-check` |
 | Everything CI checks (format, lint, tests, vuln, gosec) | `make check` |
 | Check that every config key is in the README | `make docs-check` |

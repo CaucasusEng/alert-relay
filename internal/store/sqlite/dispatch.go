@@ -51,7 +51,7 @@ RETURNING `+deliveryCols, args...)
 	if err != nil {
 		return nil, fmt.Errorf("sqlite: claim deliveries by id: %w", err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var out []domain.Delivery
 	for rows.Next() {
 		d, err := scanDelivery(rows)

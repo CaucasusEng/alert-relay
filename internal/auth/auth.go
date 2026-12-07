@@ -12,6 +12,7 @@ import (
 // Reason is a low-cardinality failure label (also a metric label value).
 type Reason string
 
+// The authentication failure reasons.
 const (
 	ReasonMissing          Reason = "missing"           // credential header absent
 	ReasonMalformed        Reason = "malformed"         // header present but unparsable

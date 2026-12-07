@@ -93,19 +93,19 @@ func (r ruleRepo) Create(ctx context.Context, ru domain.Rule) error {
 		pos := ru.Position
 		if pos < 0 {
 			// Lock the endpoint row so concurrent appends get distinct positions.
-			if _, err := tx.Exec(ctx, `SELECT 1 FROM endpoints WHERE id = $1 FOR UPDATE`, ru.EndpointID); err != nil {
-				return err
+			if _, txErr := tx.Exec(ctx, `SELECT 1 FROM endpoints WHERE id = $1 FOR UPDATE`, ru.EndpointID); txErr != nil {
+				return fmt.Errorf("lock endpoint row: %w", txErr)
 			}
-			if err := tx.QueryRow(ctx,
+			if txErr := tx.QueryRow(ctx,
 				`SELECT COALESCE(MAX(position), -1) + 1 FROM rules WHERE endpoint_id = $1`, ru.EndpointID).
-				Scan(&pos); err != nil {
-				return err
+				Scan(&pos); txErr != nil {
+				return fmt.Errorf("next rule position: %w", txErr)
 			}
 		}
-		_, err := tx.Exec(ctx, `INSERT INTO rules (`+ruleCols+`) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
+		_, txErr := tx.Exec(ctx, `INSERT INTO rules (`+ruleCols+`) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
 			ru.ID, ru.EndpointID, pos, ru.Name, ru.Enabled, spec, action, ru.Template, override,
 			ru.Continue, ms(ru.MuteUntil), ms(ru.CreatedAt), ms(ru.UpdatedAt))
-		return mapErr(err, store.ErrNotFound)
+		return mapErr(txErr, store.ErrNotFound)
 	})
 	if err != nil {
 		return fmt.Errorf("postgres: create rule: %w", err)
@@ -127,7 +127,7 @@ func (r ruleRepo) Update(ctx context.Context, ru domain.Rule) error {
  template = $5, destination_override = $6, continue_matching = $7, mute_until = $8, updated_at = $9 WHERE id = $10`,
 		ru.Name, ru.Enabled, spec, action, ru.Template, override, ru.Continue, ms(ru.MuteUntil),
 		ms(ru.UpdatedAt), ru.ID)
-	if err := mustAffect(tag, err, store.ErrConflict); err != nil {
+	if err = mustAffect(tag, err, store.ErrConflict); err != nil {
 		return fmt.Errorf("postgres: update rule: %w", err)
 	}
 	return nil
@@ -135,7 +135,7 @@ func (r ruleRepo) Update(ctx context.Context, ru domain.Rule) error {
 
 func (r ruleRepo) Delete(ctx context.Context, id string) error {
 	tag, err := r.s.pool.Exec(ctx, `DELETE FROM rules WHERE id = $1`, id)
-	if err := mustAffect(tag, err, store.ErrConflict); err != nil {
+	if err = mustAffect(tag, err, store.ErrConflict); err != nil {
 		return fmt.Errorf("postgres: delete rule: %w", err)
 	}
 	return nil
@@ -161,7 +161,7 @@ func (r ruleRepo) Reorder(ctx context.Context, endpointID string, orderedIDs []s
 			if _, err := tx.Exec(ctx,
 				`UPDATE rules SET position = $1, updated_at = $2 WHERE id = $3 AND endpoint_id = $4`,
 				i, now, id, endpointID); err != nil {
-				return err
+				return fmt.Errorf("update rule position: %w", err)
 			}
 		}
 		return nil

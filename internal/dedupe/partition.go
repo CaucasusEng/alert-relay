@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 )
 
 // DefaultPartition is the partition prefix of the implicit default rule.
@@ -34,7 +35,7 @@ func Partition(ruleID string, destination json.RawMessage) string {
 func NoncePartition(ruleID string, destination json.RawMessage) (string, error) {
 	var nonce [16]byte
 	if _, err := rand.Read(nonce[:]); err != nil {
-		return "", err
+		return "", fmt.Errorf("dedupe: read random nonce: %w", err)
 	}
 	return Partition(ruleID, destination) + ":" + hex.EncodeToString(nonce[:]), nil
 }

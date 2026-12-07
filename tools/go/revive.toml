@@ -1,0 +1,33 @@
+# revive configuration for `make lint-extra` (the standalone revive run).
+# The rule list matches the revive section of .golangci.yml, so both runs agree.
+# unused-parameter stays off because the stub-only contract functions have unused parameters.
+ignoreGeneratedHeader = false
+severity = "warning"
+confidence = 0.8
+# Any finding fails the run.
+errorCode = 1
+warningCode = 1
+
+[rule.exported]
+  # provider.ProviderStatus is part of the public contract and is not renamed, so the stutter check is off.
+  arguments = ["disableStutteringCheck"]
+  # Test files need no doc comments.
+  exclude = ["TEST"]
+[rule.package-comments]
+  exclude = ["TEST"]
+[rule.blank-imports]
+[rule.context-as-argument]
+[rule.context-keys-type]
+[rule.dot-imports]
+[rule.error-return]
+[rule.error-strings]
+[rule.error-naming]
+[rule.errorf]
+[rule.increment-decrement]
+[rule.indent-error-flow]
+[rule.receiver-naming]
+[rule.superfluous-else]
+[rule.time-naming]
+[rule.unreachable-code]
+[rule.var-declaration]
+[rule.var-naming]

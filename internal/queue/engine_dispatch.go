@@ -24,7 +24,8 @@ const (
 // further due rows may exist, so the caller should claim again.
 func (e *Engine) claim(ctx context.Context, limit int) (rows []domain.Delivery, more bool, err error) {
 	if e.disp != nil {
-		if rows, more, ok, err := e.claimDispatched(ctx, limit); ok {
+		var ok bool
+		if rows, more, ok, err = e.claimDispatched(ctx, limit); ok {
 			return rows, more, err
 		}
 	}

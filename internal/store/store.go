@@ -14,11 +14,12 @@ import (
 )
 
 var (
+	// ErrNotFound means the requested row does not exist.
 	ErrNotFound = errors.New("store: not found")
-	// ErrConflict: unique constraint violated (endpoint name, connection name) or
-	// a delete blocked by a reference (connection used by an endpoint).
+	// ErrConflict means a unique constraint was violated (endpoint name, connection name) or
+	// a delete was blocked by a reference (connection used by an endpoint).
 	ErrConflict = errors.New("store: conflict")
-	// ErrLeaseLost: the delivery is no longer leased by the caller (lease expired
+	// ErrLeaseLost means the delivery is no longer leased by the caller (lease expired
 	// and reclaimed, or the row was cancelled). The worker must drop its result.
 	ErrLeaseLost = errors.New("store: lease lost")
 )
@@ -61,6 +62,7 @@ type Store interface {
 	Close() error
 }
 
+// EndpointRepo stores the webhook endpoints.
 type EndpointRepo interface {
 	Create(ctx context.Context, e domain.Endpoint) error // ErrConflict on duplicate (owner, name)
 	Get(ctx context.Context, id string) (domain.Endpoint, error)
@@ -71,6 +73,7 @@ type EndpointRepo interface {
 	Delete(ctx context.Context, id string) error // cascades rules, secrets, deliveries, requests
 }
 
+// ConnectionRepo stores the provider connections (bot tokens and their settings).
 type ConnectionRepo interface {
 	Create(ctx context.Context, c domain.Connection) error // ErrConflict on duplicate name
 	Get(ctx context.Context, id string) (domain.Connection, error)
@@ -80,6 +83,7 @@ type ConnectionRepo interface {
 	Delete(ctx context.Context, id string) error // ErrConflict while an endpoint references it
 }
 
+// SecretRepo stores the endpoint webhook secrets and their rotation.
 type SecretRepo interface {
 	// Active returns the secrets valid at now: primary plus a non-expired previous.
 	Active(ctx context.Context, endpointID string, now time.Time) ([]domain.EndpointSecret, error)
@@ -91,6 +95,7 @@ type SecretRepo interface {
 	FinishRotation(ctx context.Context, endpointID string) error
 }
 
+// RuleRepo stores the ordered routing rules of each endpoint.
 type RuleRepo interface {
 	List(ctx context.Context, endpointID string) ([]domain.Rule, error) // ordered by position
 	Get(ctx context.Context, id string) (domain.Rule, error)
@@ -136,6 +141,7 @@ type EnqueueResult struct {
 	Duplicates int
 }
 
+// ClaimParams selects the due rows Claim leases.
 type ClaimParams struct {
 	Owner string // unique per worker pool instance + goroutine, the fencing token
 	Now   time.Time
@@ -146,6 +152,7 @@ type ClaimParams struct {
 // SettleKind selects the state transition applied by Settle.
 type SettleKind int
 
+// The settle kinds, each with the transition it applies.
 const (
 	SettleDelivered SettleKind = iota // leased -> delivered
 	SettleRetry                       // leased -> pending (counted failure) at NextAttemptAt
@@ -170,6 +177,7 @@ type Settlement struct {
 	Attempt           domain.Attempt // ID may be empty (implementation assigns); NOT recorded when Attempt.Outcome == "" (Release, limiter deferral)
 }
 
+// DeliveryFilter narrows the deliveries List and CountByStatus look at. Zero fields match everything.
 type DeliveryFilter struct {
 	EndpointID string
 	Status     []domain.DeliveryStatus
@@ -184,6 +192,7 @@ type QueueStats struct {
 	OldestPendingAt       time.Time // zero if none
 }
 
+// OutboxRepo is the delivery queue: enqueue, lease, settle and inspect deliveries.
 type OutboxRepo interface {
 	Enqueue(ctx context.Context, b EnqueueBatch) (EnqueueResult, error)
 	// Claim atomically leases up to p.Limit due rows (pending with
@@ -242,6 +251,7 @@ type DispatchRepo interface {
 	DueRefs(ctx context.Context, p DueParams) ([]DueRef, error)
 }
 
+// RequestFilter narrows the request log rows List and the counters look at. Zero fields match everything.
 type RequestFilter struct {
 	EndpointID string
 	Outcome    []domain.RequestOutcome
@@ -249,6 +259,7 @@ type RequestFilter struct {
 	Until      time.Time
 }
 
+// RequestRepo stores the log of received webhook requests.
 type RequestRepo interface {
 	// Insert stores a request that produced no deliveries (otherwise Enqueue does it).
 	Insert(ctx context.Context, r domain.RequestLog) error
@@ -260,21 +271,25 @@ type RequestRepo interface {
 	AlertCount(ctx context.Context, f RequestFilter) (int64, error)
 }
 
+// RepeatRepo reads the repeat-suppression marks (Enqueue writes them).
 type RepeatRepo interface {
 	// Seen returns the subset of hashes with an unexpired mark for the endpoint.
 	Seen(ctx context.Context, endpointID string, hashes []string, now time.Time) (map[string]bool, error)
 }
 
+// WhatsAppRepo stores the state of the single WhatsApp session.
 type WhatsAppRepo interface {
 	Get(ctx context.Context) (domain.WhatsAppSession, error) // zero-state row if none yet, never ErrNotFound
 	Save(ctx context.Context, s domain.WhatsAppSession) error
 }
 
+// UserRepo stores the admin users.
 type UserRepo interface {
 	// EnsureDefault sets users.username of DefaultOwnerID (row seeded by migration 00001).
 	EnsureDefault(ctx context.Context, username string) (domain.User, error)
 }
 
+// SessionRepo stores the admin login sessions, keyed by the hash of the session id.
 type SessionRepo interface {
 	Create(ctx context.Context, s domain.AdminSession) error
 	Get(ctx context.Context, idHash string, now time.Time) (domain.AdminSession, error) // ErrNotFound when expired
@@ -283,6 +298,7 @@ type SessionRepo interface {
 	DeleteForUser(ctx context.Context, userID string) error
 }
 
+// SettingsRepo stores runtime settings as JSON values by key.
 type SettingsRepo interface {
 	Get(ctx context.Context, key string) (json.RawMessage, error)
 	Set(ctx context.Context, key string, value json.RawMessage) error
@@ -291,6 +307,7 @@ type SettingsRepo interface {
 // SecretKind names the table that holds an encrypted column.
 type SecretKind string
 
+// The tables with an encrypted column.
 const (
 	SecretEndpoint   SecretKind = "endpoint_secret"
 	SecretConnection SecretKind = "connection"
@@ -319,6 +336,7 @@ type PurgeResult struct {
 	Deliveries, Requests, Payloads, DedupeKeys, AdminSessions, RepeatState, EndpointSecrets int64
 }
 
+// MaintenanceRepo runs retention purges and encryption key rotation.
 type MaintenanceRepo interface {
 	Purge(ctx context.Context, p PurgeParams) (PurgeResult, error)
 	// SecretsNotUsingKey lists up to limit encrypted values whose key id != keyID.

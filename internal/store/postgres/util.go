@@ -139,7 +139,10 @@ func queryAll[T any](ctx context.Context, db querier, scan func(scanner) (T, err
 		}
 		out = append(out, v)
 	}
-	return out, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("read rows: %w", err)
+	}
+	return out, nil
 }
 
 func scanString(r scanner) (string, error) {

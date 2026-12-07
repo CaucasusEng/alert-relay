@@ -121,7 +121,7 @@ func queryAll[T any](ctx context.Context, db queryer, scan func(scanner) (T, err
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var out []T
 	for rows.Next() {
 		v, err := scan(rows)
@@ -130,7 +130,10 @@ func queryAll[T any](ctx context.Context, db queryer, scan func(scanner) (T, err
 		}
 		out = append(out, v)
 	}
-	return out, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("read rows: %w", err)
+	}
+	return out, nil
 }
 
 func scanString(r scanner) (string, error) {
@@ -144,9 +147,12 @@ func affected(res sql.Result, err error) (int64, error) {
 	if err != nil {
 		return 0, err
 	}
+	if res == nil {
+		return 0, errors.New("no exec result")
+	}
 	n, err := res.RowsAffected()
 	if err != nil {
-		return 0, err
+		return 0, fmt.Errorf("rows affected: %w", err)
 	}
 	return n, nil
 }

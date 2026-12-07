@@ -86,6 +86,7 @@ type Lifecycle interface {
 // PairingEventType enumerates PairingEvent kinds.
 type PairingEventType string
 
+// The pairing event kinds.
 const (
 	PairingQR      PairingEventType = "qr"
 	PairingSuccess PairingEventType = "success"
@@ -160,6 +161,7 @@ type Registry interface {
 // ErrorKind classifies a Send failure.
 type ErrorKind int
 
+// The error kinds, each with how the queue treats it.
 const (
 	KindRetryable    ErrorKind = iota // counted failure, exponential backoff
 	KindPermanent                     // dead-letter now

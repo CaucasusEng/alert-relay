@@ -98,7 +98,7 @@ func (r requestRepo) CountByOutcome(ctx context.Context, f store.RequestFilter) 
 	if err != nil {
 		return nil, fmt.Errorf("sqlite: count requests: %w", err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	out := map[domain.RequestOutcome]int64{}
 	for rows.Next() {
 		var o string
@@ -152,7 +152,7 @@ func (r requestRepo) List(ctx context.Context, f store.RequestFilter, p store.Pa
 	if err != nil {
 		return store.PageResult[domain.RequestLog]{}, fmt.Errorf("sqlite: list requests: %w", err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var out store.PageResult[domain.RequestLog]
 	for rows.Next() {
 		rl, err := scanRequest(rows)

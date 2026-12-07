@@ -367,7 +367,7 @@ func (d htmlDialect) Truncate(s string, max int, ell string) string {
 	budget := max - ellUnits
 	var (
 		out   strings.Builder
-		stack []string
+		stack = make([]string, 0, 8)
 		used  int
 	)
 scan:

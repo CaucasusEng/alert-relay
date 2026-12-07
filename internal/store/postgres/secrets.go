@@ -57,15 +57,15 @@ func (r secretRepo) Rotate(ctx context.Context, newPrimary domain.EndpointSecret
 	err := r.s.withTx(ctx, func(tx pgx.Tx) error {
 		// Serialise rotations of one endpoint (the endpoint row is the mutex).
 		if _, err := tx.Exec(ctx, `SELECT 1 FROM endpoints WHERE id = $1 FOR UPDATE`, newPrimary.EndpointID); err != nil {
-			return err
+			return fmt.Errorf("lock endpoint row: %w", err)
 		}
 		if _, err := tx.Exec(ctx, `DELETE FROM endpoint_secrets WHERE endpoint_id = $1 AND label = 'previous'`,
 			newPrimary.EndpointID); err != nil {
-			return err
+			return fmt.Errorf("delete previous secret: %w", err)
 		}
 		if _, err := tx.Exec(ctx, `UPDATE endpoint_secrets SET label = 'previous', expires_at = $1
  WHERE endpoint_id = $2 AND label = 'primary'`, ms(previousExpiresAt), newPrimary.EndpointID); err != nil {
-			return err
+			return fmt.Errorf("demote primary secret: %w", err)
 		}
 		_, err := tx.Exec(ctx, `INSERT INTO endpoint_secrets (`+endpointKeyCols+`) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
 			newPrimary.ID, newPrimary.EndpointID, labelPrimary, newPrimary.Enc.Blob, newPrimary.Enc.KeyID,

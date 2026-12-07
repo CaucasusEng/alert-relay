@@ -14,9 +14,9 @@ import (
 // demoOwner is the lease owner of the settlements the demo performs.
 const demoOwner = "dev-demo"
 
-// demoParkMin is how far in the future still-pending rows are parked: a running
+// demoParkAfter is how far in the future still-pending rows are parked: a running
 // development server never claims them, so the fake bot token never reaches Telegram.
-const demoParkMin = 6*time.Hour + 30*time.Minute
+const demoParkAfter = 6*time.Hour + 30*time.Minute
 
 const (
 	demoExpectInvalid      = "invalid"
@@ -159,9 +159,9 @@ func (s *demoSeeder) settleRow(st store.Settlement) error {
 	return nil
 }
 
-// parked returns a far-future next attempt time (see demoParkMin).
+// parked returns a far-future next attempt time (see demoParkAfter).
 func (s *demoSeeder) parked() time.Time {
-	return s.now.Add(demoParkMin + s.rng.between(0, 90*time.Minute))
+	return s.now.Add(demoParkAfter + s.rng.between(0, 90*time.Minute))
 }
 
 func (s *demoSeeder) deliver(id string, at time.Time) error {

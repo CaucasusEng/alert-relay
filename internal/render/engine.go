@@ -167,12 +167,6 @@ func (c *lruCache) put(k [32]byte, v *entry) {
 	}
 }
 
-func (c *lruCache) len() int {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	return c.ll.Len()
-}
-
 // ------------------------------------------------------------------- compile
 
 // compile returns the cached parsed form of src, building it on a miss.

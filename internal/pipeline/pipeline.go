@@ -186,8 +186,8 @@ func (h *handler) Handle(ctx context.Context, req Request) (Outcome, error) {
 	var muted, suppressed int
 
 	// Mute plans become terminal rows; everything else goes to suppression.
-	var deliverIdx []int
-	var deliverPlans []domain.DeliveryPlan
+	deliverIdx := make([]int, 0, len(plans))
+	deliverPlans := make([]domain.DeliveryPlan, 0, len(plans))
 	for i, pl := range plans {
 		if pl.Action == domain.ActionMute {
 			muted += len(pl.Group.Alerts)
@@ -199,7 +199,7 @@ func (h *handler) Handle(ctx context.Context, req Request) (Outcome, error) {
 		deliverPlans = append(deliverPlans, pl)
 	}
 
-	kept, keptIdx, marks, dropped, nSuppressed, err := h.suppress(ctx, req, deliverPlans, deliverIdx, now)
+	kept, dropped, nSuppressed, err := h.suppress(ctx, req, deliverPlans, deliverIdx, now)
 	if err != nil {
 		return Outcome{}, h.transient(ctx, req, parsed, "suppress", err)
 	}
@@ -210,54 +210,68 @@ func (h *handler) Handle(ctx context.Context, req Request) (Outcome, error) {
 			fmt.Sprintf("suppressed repeat of rule %q: %d alerts", pl.RuleName, len(pl.Group.Alerts)), now)
 	}
 
-	for k, pl := range kept {
-		i := keptIdx[k]
-		rendered, rerr := h.d.Renderer.Render(ctx, ep, pl)
+	for _, kp := range kept {
+		rendered, rerr := h.d.Renderer.Render(ctx, ep, kp.plan)
 		if rerr != nil {
 			return Outcome{}, h.transient(ctx, req, parsed, "render", rerr)
 		}
 		h.recordRender(ep.Service, rendered)
-		items[i] = &item{
-			delivery: h.pendingDelivery(req, parsed, pl, keys[i], rendered, now),
-			marks:    marks[k],
+		items[kp.idx] = &item{
+			delivery: h.pendingDelivery(req, parsed, kp.plan, keys[kp.idx], rendered, now),
+			marks:    kp.marks,
 		}
 	}
 
 	return h.enqueue(ctx, req, parsed, items, muted, suppressed, now)
 }
 
+// keptPlan is a deliver plan that survived suppression: the plan, its index in
+// the routed plan list and the repeat marks to write with its row.
+type keptPlan struct {
+	plan  domain.DeliveryPlan
+	idx   int
+	marks []store.RepeatMark
+}
+
 // suppress runs stage 3 over the deliver plans and maps the result back to
 // indexes into the routed plan list. Test requests bypass suppression.
 func (h *handler) suppress(ctx context.Context, req Request, plans []domain.DeliveryPlan, idx []int, now time.Time) (
-	kept []domain.DeliveryPlan, keptIdx []int, marks [][]store.RepeatMark, dropped []int, n int, err error,
+	kept []keptPlan, dropped []int, n int, err error,
 ) {
 	if len(plans) == 0 {
-		return nil, nil, nil, nil, 0, nil
+		return nil, nil, 0, nil
+	}
+	if len(idx) != len(plans) {
+		return nil, nil, 0, errors.New("deliver plans and their indexes differ in length")
 	}
 	if req.Test {
-		return plans, idx, make([][]store.RepeatMark, len(plans)), nil, 0, nil
+		kept = make([]keptPlan, len(plans))
+		for k, pl := range plans {
+			kept[k] = keptPlan{plan: pl, idx: idx[k]}
+		}
+		return kept, nil, 0, nil
 	}
 	res, err := h.d.Suppressor.Filter(ctx, req.Endpoint, plans, now)
 	if err != nil {
-		return nil, nil, nil, nil, 0, err
+		return nil, nil, 0, err
 	}
 	if len(res.Kept) != len(res.Plans) || len(res.Marks) != len(res.Plans) {
-		return nil, nil, nil, nil, 0, errors.New("suppressor returned inconsistent Kept/Marks lengths")
+		return nil, nil, 0, errors.New("suppressor returned inconsistent Kept/Marks lengths")
 	}
-	keptIdx = make([]int, len(res.Kept))
+	kept = make([]keptPlan, len(res.Kept))
 	for k, in := range res.Kept {
 		if in < 0 || in >= len(idx) {
-			return nil, nil, nil, nil, 0, errors.New("suppressor returned an out-of-range plan index")
+			return nil, nil, 0, errors.New("suppressor returned an out-of-range plan index")
 		}
-		keptIdx[k] = idx[in]
+		kept[k] = keptPlan{plan: res.Plans[k], idx: idx[in], marks: res.Marks[k]}
 	}
 	for _, in := range res.Dropped {
 		if in < 0 || in >= len(idx) {
-			return nil, nil, nil, nil, 0, errors.New("suppressor returned an out-of-range plan index")
+			return nil, nil, 0, errors.New("suppressor returned an out-of-range plan index")
 		}
 		dropped = append(dropped, idx[in])
 	}
-	return res.Plans, keptIdx, res.Marks, dropped, res.Suppressed, nil
+	return kept, dropped, res.Suppressed, nil
 }
 
 func (h *handler) recordRender(service string, r Rendered) {

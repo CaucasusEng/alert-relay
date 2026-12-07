@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 	"time"
 
 	"github.com/NoobforAl/alert-relay/internal/domain"
@@ -279,7 +280,10 @@ func (e *Engine) consecutiveDeferrals(d domain.Delivery) (k, attemptNo int) {
 	if err != nil {
 		return 0, 0
 	}
-	for i := len(attempts) - 1; i >= 0 && attempts[i].Outcome == domain.AttemptDeferred; i-- {
+	for _, a := range slices.Backward(attempts) {
+		if a.Outcome != domain.AttemptDeferred {
+			break
+		}
 		k++
 	}
 	return k, len(attempts) + 1

@@ -254,13 +254,13 @@ func (h *Handler) render(w http.ResponseWriter, req *http.Request, status int, n
 
 // indexStatic hashes every embedded static file once.
 func (h *Handler) indexStatic() error {
-	return fs.WalkDir(h.fsys, "static", func(p string, d fs.DirEntry, err error) error {
+	err := fs.WalkDir(h.fsys, "static", func(p string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return err
 		}
 		b, err := fs.ReadFile(h.fsys, p)
 		if err != nil {
-			return err
+			return fmt.Errorf("read %s: %w", p, err)
 		}
 		logical := strings.TrimPrefix(p, "static/")
 		sum := sha256.Sum256(b)
@@ -278,6 +278,10 @@ func (h *Handler) indexStatic() error {
 		h.byHash[hashed] = logical
 		return nil
 	})
+	if err != nil {
+		return fmt.Errorf("web: index static files: %w", err)
+	}
+	return nil
 }
 
 // assetURL returns the content-hashed URL of a static file (template helper).

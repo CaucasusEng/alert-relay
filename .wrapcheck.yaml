@@ -1,0 +1,15 @@
+# wrapcheck configuration for `make lint-extra` (wrapcheck reads .wrapcheck.yaml from the working directory).
+# Errors that come back from this module's own packages already carry their context (for example
+# secrets.SanitizeError), so only errors from other modules and the standard library must be wrapped.
+# The default ignoreSigs (fmt.Errorf, errors.New, ...) still apply.
+ignorePackageGlobs:
+  - github.com/NoobforAl/alert-relay/*
+
+# Errors that are passed through unchanged on purpose:
+#   - ctx.Err() is context.Canceled or DeadlineExceeded, which needs no more context;
+#   - an io.Writer or slog.Handler that wraps another one returns the inner error as it is.
+ignoreSigRegexps:
+  - '\(context\.Context\)\.Err\(\)'
+  - '\(log/slog\.Handler\)\.Handle\('
+  - '\(net/http\.ResponseWriter\)\.Write\('
+  - '\(\*bytes\.Buffer\)\.Write\('

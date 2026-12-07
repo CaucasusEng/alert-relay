@@ -122,7 +122,7 @@ func DevDemo(ctx context.Context, cfg *config.Config, opts DemoOptions) (DemoRes
 		return DemoResult{}, err
 	}
 	defer func() { _ = st.Close() }() //nolint:contextcheck // Close uses its own bounded context
-	if err := st.Migrate(ctx); err != nil {
+	if err = st.Migrate(ctx); err != nil {
 		return DemoResult{}, err
 	}
 	now := time.Now

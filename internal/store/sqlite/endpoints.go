@@ -115,7 +115,7 @@ func (r endpointRepo) List(ctx context.Context, ownerID string) ([]domain.Endpoi
 	if err != nil {
 		return nil, fmt.Errorf("sqlite: list endpoints: %w", err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var out []domain.Endpoint
 	for rows.Next() {
 		e, err := scanEndpoint(rows)
@@ -145,7 +145,7 @@ func (r endpointRepo) Update(ctx context.Context, e domain.Endpoint) error {
 		e.Name, string(e.Source), e.Service, nullStr(e.ConnectionID), dest, e.Template, b2i(e.Enabled),
 		string(e.Auth.Mode), auth, int64(e.RepeatSuppress/time.Second), e.RateLimitPerMin, e.Timezone,
 		ms(e.UpdatedAt), tags, e.ID)
-	if err := mustAffect(res, err, store.ErrNotFound); err != nil {
+	if err = mustAffect(res, err, store.ErrNotFound); err != nil {
 		return fmt.Errorf("sqlite: update endpoint: %w", err)
 	}
 	return nil
@@ -160,7 +160,7 @@ func (r endpointRepo) PatchDestination(ctx context.Context, id string, patch jso
 	res, err := r.s.wdb.ExecContext(ctx,
 		`UPDATE endpoints SET destination = json_patch(destination, ?), updated_at = ? WHERE id = ?`,
 		string(patch), ms(r.s.now()), id)
-	if err := mustAffect(res, err, store.ErrConflict); err != nil {
+	if err = mustAffect(res, err, store.ErrConflict); err != nil {
 		return fmt.Errorf("sqlite: patch endpoint destination: %w", err)
 	}
 	return nil
@@ -168,7 +168,7 @@ func (r endpointRepo) PatchDestination(ctx context.Context, id string, patch jso
 
 func (r endpointRepo) Delete(ctx context.Context, id string) error {
 	res, err := r.s.wdb.ExecContext(ctx, `DELETE FROM endpoints WHERE id = ?`, id)
-	if err := mustAffect(res, err, store.ErrConflict); err != nil {
+	if err = mustAffect(res, err, store.ErrConflict); err != nil {
 		return fmt.Errorf("sqlite: delete endpoint: %w", err)
 	}
 	return nil

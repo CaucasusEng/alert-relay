@@ -167,10 +167,3 @@ func (l *KeyedLimiter) prune(now time.Time) {
 		}
 	}
 }
-
-// size reports the number of live buckets (tests).
-func (l *KeyedLimiter) size() int {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	return len(l.buckets)
-}

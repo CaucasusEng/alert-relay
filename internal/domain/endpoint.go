@@ -15,6 +15,7 @@ func NewID() string { return uuid.NewV7().String() }
 // AuthMode selects how an ingest request proves its identity.
 type AuthMode string
 
+// The ingest authentication modes.
 const (
 	AuthBasic  AuthMode = "basic"  // Authorization: Basic base64(username:secret)
 	AuthBearer AuthMode = "bearer" // Authorization: Bearer <secret>
@@ -98,6 +99,7 @@ type Connection struct {
 // RuleAction is what a matching rule does.
 type RuleAction string
 
+// The rule actions.
 const (
 	ActionDeliver RuleAction = "deliver"
 	ActionMute    RuleAction = "mute"
@@ -106,6 +108,7 @@ const (
 // Op is a condition operator.
 type Op string
 
+// The condition operators.
 const (
 	OpEq        Op = "eq"
 	OpNe        Op = "ne"

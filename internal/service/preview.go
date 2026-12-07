@@ -302,7 +302,7 @@ func (s *Service) Preview(ctx context.Context, req PreviewRequest) (PreviewRespo
 		}
 	}
 	var dest json.RawMessage
-	if provOK {
+	if provOK && prov != nil {
 		switch {
 		case len(bytes.TrimSpace(req.Destination)) > 0:
 			dest = s.previewDestination(prov, meta, req.Destination, fe)
@@ -314,6 +314,9 @@ func (s *Service) Preview(ctx context.Context, req PreviewRequest) (PreviewRespo
 	}
 	if verr := fe.err(); verr != nil {
 		return PreviewResponse{}, verr
+	}
+	if prov == nil {
+		return PreviewResponse{}, unknownProviderError()
 	}
 	if req.Template != nil {
 		if _, err := s.d.Engine.Validate(*req.Template); err != nil {
@@ -480,7 +483,15 @@ func (s *Service) DefaultTemplate(service, sourceName string) (string, error) {
 	if verr := fe.err(); verr != nil {
 		return "", verr
 	}
+	if p == nil {
+		return "", unknownProviderError()
+	}
 	return p.DefaultTemplate(sk), nil
+}
+
+// unknownProviderError is the validation error for a service that has no enabled provider.
+func unknownProviderError() *Error {
+	return ValidationError(fieldErrors{"service": "provider disabled or unknown"})
 }
 
 // trimOneLine shortens s to at most n runes for list views.

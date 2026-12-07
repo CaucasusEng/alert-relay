@@ -146,7 +146,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	// Step 4: header credentials, before the body is read.
 	if !auth.NeedsBody(authCfg) {
-		if err := auth.Verify(authCfg, r.Header, nil, valid, now); err != nil {
+		if err = auth.Verify(authCfg, r.Header, nil, valid, now); err != nil {
 			h.authFailed(c, reasonOf(err))
 			return
 		}
@@ -178,7 +178,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	// Step 7: HMAC over the raw bytes.
 	if auth.NeedsBody(authCfg) {
-		if err := auth.Verify(authCfg, r.Header, body, valid, now); err != nil {
+		if err = auth.Verify(authCfg, r.Header, body, valid, now); err != nil {
 			h.authFailed(c, reasonOf(err))
 			return
 		}

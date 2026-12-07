@@ -218,7 +218,7 @@ func (s *scan) command(c *parse.CommandNode, depth int) {
 func helperNodes(funcs template.FuncMap) (*parse.CommandNode, *parse.ActionNode, error) {
 	t, err := template.New("h").Funcs(funcs).Parse(`{{ . | _out }}{{ _tick }}`)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, fmt.Errorf("render: parse helper template: %w", err)
 	}
 	nodes := t.Root.Nodes
 	if len(nodes) != 2 {

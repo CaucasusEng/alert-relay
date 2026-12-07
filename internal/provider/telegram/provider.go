@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -306,7 +307,7 @@ func (p *Provider) newRequest(ctx context.Context, token, httpMethod, apiMethod 
 	}
 	req, err := http.NewRequestWithContext(ctx, httpMethod, p.base+"/bot"+token+"/"+apiMethod, rd)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("telegram: build request: %w", err)
 	}
 	req.Header.Set("Accept", "application/json")
 	if body != nil {

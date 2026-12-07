@@ -61,10 +61,15 @@ func marshalDemo(v any) []byte {
 	return b
 }
 
+// cloneJSON deep-copies a decoded JSON object. It never returns nil.
 func cloneJSON(m map[string]any) map[string]any {
-	b, _ := json.Marshal(m)
 	var out map[string]any
-	_ = json.Unmarshal(b, &out)
+	if b, err := json.Marshal(m); err == nil {
+		_ = json.Unmarshal(b, &out)
+	}
+	if out == nil {
+		out = map[string]any{}
+	}
 	return out
 }
 
@@ -78,7 +83,7 @@ func fingerprintOf(labels map[string]any) string {
 	sort.Strings(keys)
 	h := sha256.New()
 	for _, k := range keys {
-		fmt.Fprintf(h, "%s=%v\n", k, labels[k])
+		_, _ = fmt.Fprintf(h, "%s=%v\n", k, labels[k]) // a hash.Hash write never returns an error
 	}
 	return hex.EncodeToString(h.Sum(nil))[:16]
 }
@@ -115,6 +120,9 @@ func demoPayload(kind domain.SourceKind, alerts ...demoAlert) []byte {
 }
 
 func buildAlertmanager(in []demoAlert) []byte {
+	if len(in) == 0 {
+		return nil
+	}
 	m := loadDemoFixture("alertmanager_firing.json")
 	tpl, _ := m["alerts"].([]any)[0].(map[string]any)
 	var alerts []any
@@ -170,6 +178,9 @@ func buildAlertmanager(in []demoAlert) []byte {
 }
 
 func buildGrafana(in []demoAlert) []byte {
+	if len(in) == 0 {
+		return nil
+	}
 	m := loadDemoFixture("grafana_firing.json")
 	tpl, _ := m["alerts"].([]any)[0].(map[string]any)
 	var alerts []any

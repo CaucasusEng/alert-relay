@@ -110,8 +110,8 @@ func (s *Service) Login(w http.ResponseWriter, r *http.Request) {
 
 	// Session fixation: whatever cookie the client brought is never adopted; a
 	// live session behind it is revoked, and a fresh id is issued below.
-	if c, err := r.Cookie(s.CookieName()); err == nil && plausibleToken(c.Value) {
-		if err := s.cfg.Sessions.Delete(r.Context(), hashToken(c.Value)); err != nil {
+	if c, cookieErr := r.Cookie(s.CookieName()); cookieErr == nil && plausibleToken(c.Value) {
+		if err = s.cfg.Sessions.Delete(r.Context(), hashToken(c.Value)); err != nil {
 			s.log.Warn("revoking previous session failed", slog.Any("err", err))
 		}
 	}

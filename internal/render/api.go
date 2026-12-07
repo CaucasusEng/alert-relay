@@ -11,6 +11,7 @@ import (
 	"github.com/NoobforAl/alert-relay/internal/domain"
 )
 
+// The render errors. Callers match them with errors.Is.
 var (
 	ErrParse          = errors.New("render: template parse error") // permanent, user error
 	ErrForbidden      = errors.New("render: forbidden construct")  // permanent, user error

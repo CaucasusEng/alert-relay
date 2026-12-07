@@ -8,6 +8,7 @@ import "time"
 // URLs, the database and metric labels.
 type SourceKind string
 
+// The supported alert sources.
 const (
 	SourceGrafana      SourceKind = "grafana"
 	SourceAlertmanager SourceKind = "alertmanager"
@@ -19,6 +20,7 @@ const (
 // AlertStatus is the per-alert (and per-group) state.
 type AlertStatus string
 
+// The alert states.
 const (
 	StatusFiring   AlertStatus = "firing"
 	StatusResolved AlertStatus = "resolved"

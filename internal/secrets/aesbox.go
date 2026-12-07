@@ -122,7 +122,10 @@ func (b *gcmBox) HasKey(keyID string) bool {
 }
 
 func (b *gcmBox) Seal(plain []byte, aad string) (string, []byte, error) {
-	aead := b.aeads[b.active]
+	aead, ok := b.aeads[b.active]
+	if !ok || aead == nil {
+		return "", nil, fmt.Errorf("secrets: active key %q is not loaded", b.active)
+	}
 	blob := make([]byte, nonceSize, nonceSize+len(plain)+tagSize)
 	if _, err := rand.Read(blob); err != nil {
 		return "", nil, fmt.Errorf("secrets: read nonce: %w", err)

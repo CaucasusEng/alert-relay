@@ -188,7 +188,7 @@ func (c *endpointCache) lookupLocked(id string, now time.Time) (fresh, stale *en
 // was loaded as one, or it was invalidated by the admin API (created or edited).
 func (c *endpointCache) seenRealLocked(id string, now time.Time) bool {
 	e, ok := c.real.get(id)
-	return ok && now.Sub(e.loadedAt) < staleWindow
+	return ok && e != nil && now.Sub(e.loadedAt) < staleWindow
 }
 
 func (c *endpointCache) markRealLocked(id string, now time.Time) {

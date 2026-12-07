@@ -155,7 +155,7 @@ func (r sessionRepo) Get(ctx context.Context, idHash string, now time.Time) (dom
 func (r sessionRepo) Touch(ctx context.Context, idHash string, lastSeen, newExpiry time.Time) error {
 	tag, err := r.s.pool.Exec(ctx, `UPDATE admin_sessions SET last_seen_at = $1, expires_at = $2 WHERE id_hash = $3`,
 		ms(lastSeen), ms(newExpiry), idHash)
-	if err := mustAffect(tag, err, store.ErrConflict); err != nil {
+	if err = mustAffect(tag, err, store.ErrConflict); err != nil {
 		return fmt.Errorf("postgres: touch admin session: %w", err)
 	}
 	return nil

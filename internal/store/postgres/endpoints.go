@@ -132,7 +132,7 @@ func (r endpointRepo) Update(ctx context.Context, e domain.Endpoint) error {
 		e.Name, string(e.Source), e.Service, nullStr(e.ConnectionID), dest, e.Template, e.Enabled,
 		string(e.Auth.Mode), auth, int64(e.RepeatSuppress/time.Second), e.RateLimitPerMin, e.Timezone,
 		ms(e.UpdatedAt), tags, e.ID)
-	if err := mustAffect(tag, err, store.ErrNotFound); err != nil {
+	if err = mustAffect(tag, err, store.ErrNotFound); err != nil {
 		return fmt.Errorf("postgres: update endpoint: %w", err)
 	}
 	return nil
@@ -155,7 +155,10 @@ func (r endpointRepo) PatchDestination(ctx context.Context, id string, patch jso
 		}
 		_, err = tx.Exec(ctx, `UPDATE endpoints SET destination = $1, updated_at = $2 WHERE id = $3`,
 			string(merged), ms(r.s.now()), id)
-		return err
+		if err != nil {
+			return fmt.Errorf("update destination: %w", err)
+		}
+		return nil
 	})
 	if err != nil {
 		return fmt.Errorf("postgres: patch endpoint destination: %w", err)
@@ -171,7 +174,7 @@ func mergePatch(target, patch []byte) ([]byte, error) {
 		d.UseNumber()
 		var v any
 		if err := d.Decode(&v); err != nil {
-			return nil, err
+			return nil, fmt.Errorf("decode JSON: %w", err)
 		}
 		return v, nil
 	}
@@ -183,7 +186,11 @@ func mergePatch(target, patch []byte) ([]byte, error) {
 	if err != nil {
 		return nil, fmt.Errorf("store: decode destination patch: %w", err)
 	}
-	return json.Marshal(applyMergePatch(t, p))
+	out, err := json.Marshal(applyMergePatch(t, p))
+	if err != nil {
+		return nil, fmt.Errorf("store: encode merged destination: %w", err)
+	}
+	return out, nil
 }
 
 func applyMergePatch(target, patch any) any {
@@ -207,7 +214,7 @@ func applyMergePatch(target, patch any) any {
 
 func (r endpointRepo) Delete(ctx context.Context, id string) error {
 	tag, err := r.s.pool.Exec(ctx, `DELETE FROM endpoints WHERE id = $1`, id)
-	if err := mustAffect(tag, err, store.ErrConflict); err != nil {
+	if err = mustAffect(tag, err, store.ErrConflict); err != nil {
 		return fmt.Errorf("postgres: delete endpoint: %w", err)
 	}
 	return nil

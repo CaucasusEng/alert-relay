@@ -145,7 +145,7 @@ func (r outboxRepo) Enqueue(ctx context.Context, b store.EnqueueBatch) (store.En
 			}
 			n, err := ins.RowsAffected()
 			if err != nil {
-				return err
+				return fmt.Errorf("insert delivery rows affected: %w", err)
 			}
 			if n == 0 {
 				res.Duplicates++
@@ -201,7 +201,7 @@ RETURNING `+deliveryCols, p.Owner, ms(p.Now.Add(p.Lease)), ms(p.Now), p.Limit)
 	if err != nil {
 		return nil, fmt.Errorf("sqlite: claim deliveries: %w", err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var out []domain.Delivery
 	for rows.Next() {
 		d, err := scanDelivery(rows)
@@ -270,11 +270,11 @@ func (r outboxRepo) Settle(ctx context.Context, s store.Settlement) error {
 	err := r.s.withTx(ctx, func(tx *sql.Tx) error {
 		res, err := tx.ExecContext(ctx, q, args...)
 		if err != nil {
-			return err
+			return fmt.Errorf("update delivery: %w", err)
 		}
 		n, err := res.RowsAffected()
 		if err != nil {
-			return err
+			return fmt.Errorf("update delivery rows affected: %w", err)
 		}
 		if n == 0 {
 			return store.ErrLeaseLost
@@ -299,7 +299,10 @@ func (r outboxRepo) Settle(ctx context.Context, s store.Settlement) error {
  ?4, ?5, ?6, ?7, ?8, ?9, ?10)`,
 			a.ID, s.DeliveryID, attemptNo, ms(a.StartedAt), a.Duration.Milliseconds(), string(a.Outcome),
 			a.ErrorKind, a.Error, a.ProviderCode, a.HTTPStatus)
-		return err
+		if err != nil {
+			return fmt.Errorf("record attempt: %w", err)
+		}
+		return nil
 	})
 	if err != nil {
 		if errors.Is(err, store.ErrLeaseLost) {
@@ -322,7 +325,7 @@ func (r outboxRepo) Get(ctx context.Context, id string) (domain.Delivery, []doma
 	if err != nil {
 		return domain.Delivery{}, nil, fmt.Errorf("sqlite: get delivery attempts: %w", err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var attempts []domain.Attempt
 	for rows.Next() {
 		var (
@@ -388,7 +391,7 @@ func (r outboxRepo) CountByStatus(ctx context.Context, f store.DeliveryFilter) (
 	if err != nil {
 		return nil, fmt.Errorf("sqlite: count deliveries: %w", err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	out := map[domain.DeliveryStatus]int64{}
 	for rows.Next() {
 		var st string
@@ -426,7 +429,7 @@ func (r outboxRepo) List(ctx context.Context, f store.DeliveryFilter, p store.Pa
 	if err != nil {
 		return store.PageResult[domain.Delivery]{}, fmt.Errorf("sqlite: list deliveries: %w", err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var out store.PageResult[domain.Delivery]
 	for rows.Next() {
 		d, err := scanDelivery(rows)
@@ -452,11 +455,11 @@ func (r outboxRepo) transition(ctx context.Context, id, q string, args ...any) e
 	return r.s.withTx(ctx, func(tx *sql.Tx) error {
 		res, err := tx.ExecContext(ctx, q, args...)
 		if err != nil {
-			return err
+			return fmt.Errorf("update delivery: %w", err)
 		}
 		n, err := res.RowsAffected()
 		if err != nil {
-			return err
+			return fmt.Errorf("update delivery rows affected: %w", err)
 		}
 		if n > 0 {
 			return nil
@@ -467,7 +470,7 @@ func (r outboxRepo) transition(ctx context.Context, id, q string, args ...any) e
 			return store.ErrNotFound
 		}
 		if err != nil {
-			return err
+			return fmt.Errorf("look up delivery: %w", err)
 		}
 		return fmt.Errorf("%w: delivery is in a state that does not allow this transition", store.ErrConflict)
 	})

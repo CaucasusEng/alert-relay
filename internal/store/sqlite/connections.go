@@ -96,7 +96,7 @@ func (r connectionRepo) List(ctx context.Context, ownerID, provider string) ([]d
 	if err != nil {
 		return nil, fmt.Errorf("sqlite: list connections: %w", err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var out []domain.Connection
 	for rows.Next() {
 		c, err := scanConnection(rows)
@@ -122,7 +122,7 @@ func (r connectionRepo) Update(ctx context.Context, c domain.Connection) error {
 	}
 	res, err := r.s.wdb.ExecContext(ctx, `UPDATE connections SET name = ?, config = ?, updated_at = ? WHERE id = ?`,
 		c.Name, cfg, ms(c.UpdatedAt), c.ID)
-	if err := mustAffect(res, err, store.ErrConflict); err != nil {
+	if err = mustAffect(res, err, store.ErrConflict); err != nil {
 		return fmt.Errorf("sqlite: update connection: %w", err)
 	}
 	return nil
@@ -136,7 +136,7 @@ func (r connectionRepo) SetSecret(ctx context.Context, id string, enc domain.Enc
 	res, err := r.s.wdb.ExecContext(ctx,
 		`UPDATE connections SET secret_blob = ?, secret_key_id = ?, secret_hint = ?, updated_at = ? WHERE id = ?`,
 		blob, keyID, hint, ms(r.s.now()), id)
-	if err := mustAffect(res, err, store.ErrConflict); err != nil {
+	if err = mustAffect(res, err, store.ErrConflict); err != nil {
 		return fmt.Errorf("sqlite: set connection secret: %w", err)
 	}
 	return nil
@@ -146,7 +146,7 @@ func (r connectionRepo) SetSecret(ctx context.Context, id string, enc domain.Enc
 // (ON DELETE RESTRICT).
 func (r connectionRepo) Delete(ctx context.Context, id string) error {
 	res, err := r.s.wdb.ExecContext(ctx, `DELETE FROM connections WHERE id = ?`, id)
-	if err := mustAffect(res, err, store.ErrConflict); err != nil {
+	if err = mustAffect(res, err, store.ErrConflict); err != nil {
 		return fmt.Errorf("sqlite: delete connection: %w", err)
 	}
 	return nil

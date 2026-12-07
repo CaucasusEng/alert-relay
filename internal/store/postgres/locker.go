@@ -2,6 +2,7 @@ package postgres
 
 import (
 	"context"
+	"fmt"
 	"hash/fnv"
 	"sync"
 	"time"
@@ -26,14 +27,14 @@ func lockKey(name string) int64 {
 func (l *advisoryLocker) TryLock(ctx context.Context, name string) (func(), bool, error) {
 	conn, err := l.pool.Acquire(ctx)
 	if err != nil {
-		return func() {}, false, err
+		return func() {}, false, fmt.Errorf("postgres: acquire lock connection: %w", err)
 	}
 	key := lockKey(name)
 	var got bool
 	if err := conn.QueryRow(ctx, `SELECT pg_try_advisory_lock($1)`, key).Scan(&got); err != nil {
 		// The connection state is unknown: destroy it rather than pool it.
 		_ = conn.Hijack().Close(context.WithoutCancel(ctx))
-		return func() {}, false, err
+		return func() {}, false, fmt.Errorf("postgres: try advisory lock: %w", err)
 	}
 	if !got {
 		conn.Release()

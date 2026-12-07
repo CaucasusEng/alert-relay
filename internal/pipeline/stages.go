@@ -74,6 +74,7 @@ type Suppressor interface {
 	Filter(ctx context.Context, ep domain.Endpoint, plans []domain.DeliveryPlan, now time.Time) (SuppressResult, error)
 }
 
+// SuppressResult is what a Suppressor returns: the plans to keep and what was removed.
 type SuppressResult struct {
 	Plans      []domain.DeliveryPlan
 	Kept       []int                // Kept[i] = index in the input plans of Plans[i] (idempotency keys are computed before filtering)
@@ -97,6 +98,7 @@ type Renderer interface {
 // OutcomeKind summarises Handle for the HTTP layer.
 type OutcomeKind string
 
+// The outcomes, each with the HTTP status it maps to.
 const (
 	OutcomeAccepted   OutcomeKind = "accepted"   // >= 1 row inserted           -> 202
 	OutcomeDuplicate  OutcomeKind = "duplicate"  // all rows were duplicates    -> 200

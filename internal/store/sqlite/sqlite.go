@@ -114,10 +114,10 @@ func Open(ctx context.Context, opts Options) (*Store, error) {
 	// MkdirAll leaves an existing (operator-chosen) directory untouched and
 	// creates missing ones private; the database file is created 0600 so that
 	// SQLite gives the -wal/-shm companions the same mode.
-	if err := os.MkdirAll(filepath.Dir(abs), 0o700); err != nil {
+	if err = os.MkdirAll(filepath.Dir(abs), 0o700); err != nil {
 		return nil, fmt.Errorf("sqlite: create database directory: %w", err)
 	}
-	if err := precreateFile(abs); err != nil {
+	if err = precreateFile(abs); err != nil {
 		return nil, err
 	}
 
@@ -140,14 +140,14 @@ func Open(ctx context.Context, opts Options) (*Store, error) {
 	if err != nil {
 		return fail(fmt.Errorf("sqlite: open write pool: %w", err))
 	}
-	if err := s.checkPool(ctx, poolWrite, s.wdb, 1); err != nil {
+	if err = s.checkPool(ctx, poolWrite, s.wdb, 1); err != nil {
 		return fail(err)
 	}
 	s.rdb, err = openPool(abs, opts.BusyTimeout, opts.ReadConns, "_pragma=query_only(1)")
 	if err != nil {
 		return fail(fmt.Errorf("sqlite: open read pool: %w", err))
 	}
-	if err := s.checkPool(ctx, poolRead, s.rdb, opts.ReadConns); err != nil {
+	if err = s.checkPool(ctx, poolRead, s.rdb, opts.ReadConns); err != nil {
 		return fail(err)
 	}
 	s.wm, err = openPool(abs, opts.BusyTimeout, opts.WhatsmeowConns, "_txlock=immediate")
@@ -231,7 +231,7 @@ func buildDSN(abs string, busy time.Duration, extra ...string) string {
 func openPool(abs string, busy time.Duration, conns int, extra ...string) (*sql.DB, error) {
 	db, err := sql.Open(DriverName, buildDSN(abs, busy, extra...))
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("sqlite: open pool: %w", err)
 	}
 	db.SetMaxOpenConns(conns)
 	db.SetMaxIdleConns(conns)

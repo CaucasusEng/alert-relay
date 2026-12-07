@@ -22,8 +22,10 @@ import (
 // fs may be nil; when given it must be parsed.
 func LoadConfig(fs *pflag.FlagSet) (*config.Config, error) {
 	return config.Load(fs, config.LoadOptions{DSNCheck: func(dsn string) error {
-		_, err := pgxpool.ParseConfig(dsn)
-		return err
+		if _, err := pgxpool.ParseConfig(dsn); err != nil {
+			return fmt.Errorf("parse postgres dsn: %w", err)
+		}
+		return nil
 	}})
 }
 
@@ -39,7 +41,7 @@ func ConfigCheck(cfg *config.Config, out, errOut io.Writer) error {
 		return err
 	}
 	if _, err := out.Write(b); err != nil {
-		return err
+		return fmt.Errorf("write output: %w", err)
 	}
 	for _, w := range cfg.Warnings() {
 		_, _ = fmt.Fprintln(errOut, "warning:", w)
@@ -96,7 +98,7 @@ func Migrate(ctx context.Context, cfg *config.Config, action string, out io.Writ
 	defer func() { _ = st.Close() }() //nolint:contextcheck // Close uses its own bounded context
 
 	if action == "up" {
-		if err := st.Migrate(ctx); err != nil {
+		if err = st.Migrate(ctx); err != nil {
 			return err
 		}
 	}
