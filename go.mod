@@ -25,7 +25,7 @@ require (
 	github.com/stretchr/testify v1.12.1
 	github.com/testcontainers/testcontainers-go v0.45.0
 	github.com/testcontainers/testcontainers-go/modules/postgres v0.45.0
-	go.mau.fi/whatsmeow v0.0.0-20261202155347-f9f3b1a41006
+	go.mau.fi/whatsmeow v0.0.0-20261214203855-46e3a362c919
 	go.yaml.in/yaml/v3 v3.0.6
 	golang.org/x/crypto v0.60.0
 	golang.org/x/term v0.48.0
