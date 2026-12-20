@@ -8,7 +8,7 @@
 # Dependabot's docker ecosystem proposes updates (.github/dependabot.yml).
 # The build stage always runs on the builder's own platform and cross-compiles for the target one
 # (Go needs no emulation), so a multi-arch build does not run the compiler under QEMU.
-FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS build
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS build
 # GOTOOLCHAIN=local: use the compiler of this image (it matches the toolchain line of go.mod) and never
 # download another one during the build.
 ENV GOTOOLCHAIN=local GOFLAGS=-mod=readonly
